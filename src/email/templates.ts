@@ -30,7 +30,7 @@ export const templates: Template[] = [
     preheader: '486 photos from your wedding day, ready to view and download.',
     blocks: () => [
       header(),
-      illustration('gallery', { backdrop: 'panel', size: 'lg' }),
+      illustration('gallery-delivered', { backdrop: 'panel', size: 'lg' }),
       text({
         eyebrow: 'Your gallery is ready',
         heading: 'Maya & Jordan,\nyour photos are here',
@@ -58,7 +58,7 @@ export const templates: Template[] = [
     preheader: 'Only people with this password can see your photos.',
     blocks: () => [
       header(),
-      illustration('lock'),
+      illustration('private-gallery-access'),
       text({
         heading: 'Your private gallery',
         body: 'This gallery is password protected, so only the people you choose can see it. Use the password below the first time you open it.',
@@ -84,7 +84,7 @@ export const templates: Template[] = [
     preheader: 'Full-resolution files, available for 14 days.',
     blocks: () => [
       header(),
-      illustration('download'),
+      illustration('download-ready'),
       text({
         heading: 'Your photos are ready to download',
         body: 'We have packaged your full-resolution files. The download link stays active for 14 days.',
@@ -110,7 +110,7 @@ export const templates: Template[] = [
     preheader: 'Download your photos before 19 December.',
     blocks: () => [
       header(),
-      illustration('hourglass'),
+      illustration('gallery-expiring'),
       text({
         eyebrow: 'A gentle reminder',
         heading: 'Your gallery closes in 7 days',
@@ -135,7 +135,7 @@ export const templates: Template[] = [
     preheader: '64 photos selected. Final editing starts now.',
     blocks: () => [
       header(),
-      illustration('heart', { backdrop: 'panel' }),
+      illustration('selections-received', { backdrop: 'panel' }),
       text({
         eyebrow: 'Proofing',
         heading: 'We have your favourites',
@@ -161,7 +161,7 @@ export const templates: Template[] = [
     preheader: 'Order PR-2041: two prints, an album and a canvas.',
     blocks: () => [
       header({ linkLabel: 'Order PR-2041' }),
-      illustration('print', { backdrop: 'panel' }),
+      illustration('print-order', { backdrop: 'panel' }),
       text({
         eyebrow: 'Order confirmed',
         heading: 'Your prints are in production',
@@ -198,7 +198,7 @@ export const templates: Template[] = [
     preheader: 'Your remaining balance for the wedding collection.',
     blocks: () => [
       header({ align: 'left', linkLabel: 'INV-0318' }),
-      illustration('receipt', { size: 'sm', align: 'left', backdrop: 'none' }),
+      illustration('session-invoice', { size: 'sm', align: 'left', backdrop: 'none' }),
       text({ eyebrow: 'Due 5 January 2027', heading: '$1,250.00', body: 'Your remaining balance for the wedding collection.', align: 'left', size: 'display' }),
       order({
         title: 'Summary',
@@ -227,7 +227,7 @@ export const templates: Template[] = [
     preheader: 'Your family session is confirmed. Here are the details.',
     blocks: () => [
       header(),
-      illustration('check'),
+      illustration('session-booked'),
       text({ eyebrow: 'Booking confirmed', heading: 'We cannot wait to\nphotograph your family', size: 'title' }),
       details([
         { label: 'Session', value: 'Family · 60 minutes' },
@@ -252,7 +252,7 @@ export const templates: Template[] = [
     preheader: 'A short note from us, and what happens next.',
     blocks: () => [
       header(),
-      illustration('envelope', { backdrop: 'none', size: 'sm' }),
+      illustration('welcome-client', { backdrop: 'none', size: 'sm' }),
       text({
         heading: 'Dear Maya & Jordan,',
         body: 'Thank you for trusting us with your wedding. We know how much this day means, and we are honoured to be part of it.\n\nOver the coming months we will plan your timeline together, scout the light at your venue, and make sure nothing about the day feels rushed.\n\nYour welcome guide has everything you need for now.',
@@ -273,7 +273,7 @@ export const templates: Template[] = [
     preheader: 'What to wear, what to bring, and our rain plan.',
     blocks: () => [
       header(),
-      illustration('calendar'),
+      illustration('session-prep'),
       text({ eyebrow: 'See you Saturday', heading: 'A few things before your session', size: 'title' }),
       text({
         body: '**Golden hour.** We start at 4:30 pm, when the light is softest.\n\n**What to wear.** Soft, muted tones photograph beautifully. Avoid large logos and neon.\n\n**What to bring.** A favourite blanket, snacks for little ones, and shoes you can walk in.',
@@ -299,7 +299,7 @@ export const templates: Template[] = [
     preheader: 'A handful of favourites while we finish your gallery.',
     blocks: () => [
       header(),
-      illustration('aperture', { backdrop: 'panel', size: 'lg' }),
+      illustration('sneak-peek', { backdrop: 'panel', size: 'lg' }),
       text({
         eyebrow: 'Sneak peek',
         heading: 'A first look at your day',
@@ -321,7 +321,7 @@ export const templates: Template[] = [
     preheader: 'Two minutes from you means the world to a small studio.',
     blocks: () => [
       header(),
-      illustration('star'),
+      illustration('review-request'),
       text({
         heading: 'Would you share a few words?',
         body: 'We hope you have loved reliving your day. Most of our couples find us through kind words from people like you, so a short review means a great deal to a small studio.',
@@ -342,7 +342,7 @@ export const templates: Template[] = [
     preheader: 'Happy anniversary from all of us.',
     blocks: () => [
       header(),
-      illustration('album', { backdrop: 'panel' }),
+      illustration('anniversary', { backdrop: 'panel' }),
       text({
         eyebrow: 'One year ago today',
         heading: 'Happy anniversary,\nMaya & Jordan',
@@ -363,7 +363,7 @@ export const templates: Template[] = [
     preheader: 'Past clients get first pick, until 15 January.',
     blocks: () => [
       header(),
-      illustration('camera'),
+      illustration('studio-news'),
       text({ eyebrow: 'Studio news', heading: '2027 dates are\nnow open', size: 'display' }),
       text({
         body: 'Before we open the calendar to everyone, we wanted past clients to have first pick. Weddings, family sessions and portraits are all available until 15 January.',
@@ -385,7 +385,7 @@ export const templates: Template[] = [
     preheader: 'Twenty minutes, golden light, ten edited photos.',
     blocks: () => [
       header(),
-      illustration('sun', { backdrop: 'panel' }),
+      illustration('mini-sessions', { backdrop: 'panel' }),
       text({ eyebrow: 'Autumn mini sessions', heading: 'Twenty minutes,\ngolden light', body: 'Short, relaxed sessions for families, couples and anyone who needs a fresh photo before the holidays.', size: 'display' }),
       details([
         { label: 'Dates', value: 'Sat 18 & Sun 19 October' },
@@ -408,7 +408,7 @@ export const templates: Template[] = [
     preheader: 'Your photos deserve to live off the screen.',
     blocks: () => [
       header(),
-      illustration('print'),
+      illustration('print-sale'),
       text({ eyebrow: 'This week only', heading: '20% off prints\nand albums', body: 'Your photos deserve to live off the screen. Order from any gallery in your account.', size: 'display' }),
       code({ style: 'coupon', label: 'Use code at checkout', code: 'PRINTS20', note: 'Ends Sunday at 11:59 pm. Applies to every gallery.' }),
       button({ label: 'Shop your prints' }),
@@ -425,7 +425,7 @@ export const templates: Template[] = [
     preheader: 'Gift cards for sessions and prints, delivered instantly.',
     blocks: () => [
       header(),
-      illustration('gift', { backdrop: 'panel' }),
+      illustration('gift-card', { backdrop: 'panel' }),
       text({
         eyebrow: 'Holiday gift cards',
         heading: 'Give a session,\nnot a thing',
@@ -451,7 +451,7 @@ export const templates: Template[] = [
     preheader: 'Send them our way. You both get $100 toward prints.',
     blocks: () => [
       header(),
-      illustration('heart'),
+      illustration('referral'),
       text({
         eyebrow: 'Refer a friend',
         heading: 'Know someone\ngetting married?',
@@ -473,7 +473,7 @@ export const templates: Template[] = [
     preheader: 'Returning clients get 15% off their next session.',
     blocks: () => [
       header(),
-      illustration('aperture'),
+      illustration('rebook'),
       text({
         heading: 'It has been a year',
         body: 'Little ones grow fast and a year goes by quickly. If you would like to capture where your family is now, returning clients get 15% off their next session.',

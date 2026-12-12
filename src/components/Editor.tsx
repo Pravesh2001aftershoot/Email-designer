@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BLOCK_LABELS, cloneBlock, createBlock } from '../email/blocks'
-import { ILLUSTRATIONS } from '../email/illustrations'
+import { ILLUSTRATIONS, resolveIllustration } from '../email/illustrations'
 import { renderEmail } from '../email/render'
 import type { Block, BlockKind, EmailDoc } from '../email/types'
 import { useMediaQuery, type UiThemePref } from '../hooks/store'
@@ -63,7 +63,7 @@ function summary(b: Block): string {
     case 'image':
       return b.image.alt
     case 'illustration':
-      return ILLUSTRATIONS.find((i) => i.id === b.name)?.label ?? b.name
+      return ILLUSTRATIONS.find((i) => i.id === resolveIllustration(b.name))?.label ?? b.name
     case 'gallery':
       return `${b.items.length} images · ${b.columns} per row`
     case 'split':

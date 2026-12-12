@@ -2,7 +2,7 @@
 
 A browser-based tool for designing premium, minimal client emails for photographers using **Aftershoot Galleries**. Describe what you are sending, pick from 19 templates (transactional, communication, promotional), make it yours, and export as **PNG**, **PDF** or **HTML**.
 
-- **No photos required.** Client galleries are private, so every template leads with a minimal line illustration drawn in your accent colour instead of a photograph. Add an Image block only where sharing a picture is appropriate.
+- **No photos required.** Client galleries are private, so every template leads with a detailed isometric illustration of what the email is about (a packed parcel for an order, an hourglass for an expiring gallery), coloured from your accent, instead of a photograph. Add an Image block only where sharing a picture is appropriate.
 - **Photographer templates.** Gallery delivered, private gallery access, download ready, gallery expiring, selections received, print order, invoice, session booked, welcome letter, session reminder, sneak peek, review request, anniversary, studio news, mini sessions, print & album sale, gift a session, refer a friend, time for new photos.
 - **Brief-driven browsing.** Type "wedding gallery is ready" or "autumn mini sessions". The dashboard detects the purpose and puts the best matches first.
 - **Brand kit.** Upload your logo once; it previews across every template. Toggle the logo on or off on the dashboard or per email. A light version of the logo for dark emails is created automatically and can be replaced.

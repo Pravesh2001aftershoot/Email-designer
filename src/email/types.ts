@@ -57,23 +57,27 @@ export interface ImageBlock extends BlockBase {
   url: string
 }
 
+/** One isometric drawing per email purpose (see illustrations.ts). */
 export type IllustrationId =
-  | 'gallery'
-  | 'lock'
-  | 'download'
-  | 'hourglass'
-  | 'heart'
-  | 'print'
-  | 'album'
-  | 'receipt'
-  | 'check'
-  | 'calendar'
-  | 'camera'
-  | 'aperture'
-  | 'envelope'
-  | 'star'
-  | 'sun'
-  | 'gift'
+  | 'gallery-delivered'
+  | 'private-gallery-access'
+  | 'download-ready'
+  | 'gallery-expiring'
+  | 'selections-received'
+  | 'print-order'
+  | 'session-invoice'
+  | 'session-booked'
+  | 'welcome-client'
+  | 'session-prep'
+  | 'sneak-peek'
+  | 'review-request'
+  | 'anniversary'
+  | 'studio-news'
+  | 'mini-sessions'
+  | 'print-sale'
+  | 'gift-card'
+  | 'referral'
+  | 'rebook'
 
 /**
  * What sits behind an illustration.

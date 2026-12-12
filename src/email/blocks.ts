@@ -178,7 +178,7 @@ export function createBlock(kind: BlockKind): Block {
     case 'image':
       return image(SAMPLE.lounge)
     case 'illustration':
-      return illustration('gallery')
+      return illustration('gallery-delivered')
     case 'text':
       return text({ heading: 'A new heading', body: 'Write something short and considered.' , size: 'body' })
     case 'button':

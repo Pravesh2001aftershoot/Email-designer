@@ -685,7 +685,7 @@ code {
 .font-card__hint { font-size: var(--text-11); color: var(--type-3); }
 
 /* Illustration picker */
-.illo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); }
+.illo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
 .illo-card {
   display: grid;
   justify-items: center;
@@ -695,7 +695,7 @@ code {
   border-radius: var(--radius);
   transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
 }
-.illo-card img { width: 100%; max-width: 72px; aspect-ratio: 4 / 3; display: block; }
+.illo-card img { width: 100%; max-width: 120px; aspect-ratio: 4 / 3; display: block; }
 .illo-card__name { font-size: var(--text-11); color: #71717a; line-height: 1.2; text-align: center; }
 .illo-grid[data-theme-email='dark'] .illo-card__name { color: #a1a1aa; }
 .illo-card:hover { border-color: var(--edge-3); }
