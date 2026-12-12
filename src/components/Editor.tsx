@@ -1,0 +1,398 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { BLOCK_LABELS, cloneBlock, createBlock } from '../email/blocks'
+import { renderEmail } from '../email/render'
+import type { Block, BlockKind, EmailDoc } from '../email/types'
+import { useMediaQuery, type UiThemePref } from '../hooks/store'
+import { BlockFields } from './BlockFields'
+import { BrandFields, StyleFields } from './BrandStyleFields'
+import { EmailFrame } from './EmailFrame'
+import { ExportDialog } from './ExportDialog'
+import { UiThemeToggle } from './UiThemeToggle'
+import { Icon } from './ui/icons'
+import { Button, Dialog, Eyebrow, Field, IconButton, Segmented, Tabs, TextInput } from './ui/primitives'
+
+type Panel = 'content' | 'brand' | 'style'
+
+/** Undo/redo over the whole doc. Rapid edits (typing) coalesce into one step. */
+function useHistory(initial: EmailDoc) {
+  const [state, setState] = useState({ past: [] as EmailDoc[], present: initial, future: [] as EmailDoc[] })
+  const lastPush = useRef(0)
+  const set = useCallback((next: EmailDoc | ((d: EmailDoc) => EmailDoc)) => {
+    setState((s) => {
+      const value = typeof next === 'function' ? next(s.present) : next
+      const now = Date.now()
+      const coalesce = now - lastPush.current < 600
+      lastPush.current = now
+      return {
+        past: coalesce ? s.past : [...s.past.slice(-60), s.present],
+        present: value,
+        future: [],
+      }
+    })
+  }, [])
+  const undo = useCallback(
+    () =>
+      setState((s) => {
+        if (!s.past.length) return s
+        lastPush.current = 0
+        return { past: s.past.slice(0, -1), present: s.past[s.past.length - 1], future: [s.present, ...s.future] }
+      }),
+    [],
+  )
+  const redo = useCallback(
+    () =>
+      setState((s) => {
+        if (!s.future.length) return s
+        lastPush.current = 0
+        return { past: [...s.past, s.present], present: s.future[0], future: s.future.slice(1) }
+      }),
+    [],
+  )
+  return { doc: state.present, set, undo, redo, canUndo: state.past.length > 0, canRedo: state.future.length > 0 }
+}
+
+function summary(b: Block): string {
+  switch (b.kind) {
+    case 'text':
+      return b.heading || b.eyebrow || b.body
+    case 'button':
+      return b.label
+    case 'header':
+      return b.align === 'center' ? 'Centred' : 'Left aligned'
+    case 'image':
+      return b.image.alt
+    case 'gallery':
+      return `${b.items.length} images · ${b.columns} per row`
+    case 'split':
+      return b.heading
+    case 'details':
+      return b.title || `${b.rows.length} rows`
+    case 'order':
+      return `${b.items.length} items`
+    case 'code':
+      return b.code
+    case 'quote':
+      return b.text
+    case 'footer':
+      return b.address
+    default:
+      return ''
+  }
+}
+
+export function Editor({
+  initial,
+  onSave,
+  onBack,
+  uiTheme,
+  setUiTheme,
+}: {
+  initial: EmailDoc
+  onSave: (d: EmailDoc) => void
+  onBack: () => void
+  uiTheme: UiThemePref
+  setUiTheme: (t: UiThemePref) => void
+}) {
+  const { doc, set, undo, redo, canUndo, canRedo } = useHistory(initial)
+  const [panel, setPanel] = useState<Panel>('content')
+  const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop')
+  const [selected, setSelected] = useState<string | null>(null)
+  const [exportOpen, setExportOpen] = useState(false)
+  const [addOpen, setAddOpen] = useState(false)
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const isNarrow = useMediaQuery('(max-width: 900px)')
+  const listRef = useRef<HTMLDivElement>(null)
+
+  // Autosave every change as a draft (opening a template alone does not create one).
+  useEffect(() => {
+    if (doc !== initial) onSave(doc)
+  }, [doc, initial, onSave])
+
+  // Keyboard: ⌘Z / ⇧⌘Z
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement
+      if (el.closest('input, textarea, select')) return
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault()
+        if (e.shiftKey) redo()
+        else undo()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [undo, redo])
+
+  const html = useMemo(() => renderEmail(doc, { mode: 'preview', selectedId: selected }), [doc, selected])
+
+  const update = (p: Partial<EmailDoc>) => set((d) => ({ ...d, ...p }))
+  const setBlocks = (fn: (b: Block[]) => Block[]) => set((d) => ({ ...d, blocks: fn(d.blocks) }))
+  const updateBlock = (b: Block) => setBlocks((all) => all.map((x) => (x.id === b.id ? b : x)))
+  const move = (i: number, dir: -1 | 1) =>
+    setBlocks((all) => {
+      const next = [...all]
+      const j = i + dir
+      if (j < 0 || j >= next.length) return all
+      ;[next[i], next[j]] = [next[j], next[i]]
+      return next
+    })
+  const addBlock = (kind: BlockKind) => {
+    const block = createBlock(kind)
+    setBlocks((all) => {
+      const at = selected ? all.findIndex((b) => b.id === selected) + 1 : all.findIndex((b) => b.kind === 'footer')
+      const idx = at <= 0 ? all.length : at
+      return [...all.slice(0, idx), block, ...all.slice(idx)]
+    })
+    setSelected(block.id)
+    setAddOpen(false)
+  }
+
+  const selectFromPreview = (id: string) => {
+    setSelected((cur) => (cur === id ? cur : id))
+    setPanel('content')
+    if (isNarrow) setSheetOpen(true)
+    requestAnimationFrame(() => {
+      listRef.current?.querySelector(`[data-card="${id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    })
+  }
+
+  const header = doc.blocks.find((b) => b.kind === 'header')
+
+  const panelBody = (
+    <>
+      <div className="panel__tabs">
+        <Tabs<Panel>
+          value={panel}
+          onChange={setPanel}
+          tabs={[
+            { value: 'content', label: 'Content' },
+            { value: 'brand', label: 'Brand' },
+            { value: 'style', label: 'Style' },
+          ]}
+        />
+      </div>
+      <div className="panel__scroll" ref={listRef}>
+        {panel === 'content' && (
+          <div className="stack-5">
+            <section className="stack-3">
+              <Eyebrow>Inbox</Eyebrow>
+              <Field label="Subject line" hint={`${doc.subject.length} characters${doc.subject.length > 60 ? ' — may be truncated on mobile' : ''}`}>
+                <TextInput value={doc.subject} onChange={(subject) => update({ subject })} />
+              </Field>
+              <Field label="Preview text" hint="Shown after the subject in most inboxes.">
+                <TextInput value={doc.preheader} onChange={(preheader) => update({ preheader })} />
+              </Field>
+            </section>
+
+            <section className="stack-3">
+              <div className="row-between">
+                <Eyebrow>Blocks</Eyebrow>
+                <Button size="sm" variant="tertiary" onClick={() => setAddOpen(true)}>
+                  <Icon.Plus size={14} /> Add block
+                </Button>
+              </div>
+              <div className="block-list">
+                {doc.blocks.map((b, i) => {
+                  const open = selected === b.id
+                  return (
+                    <div key={b.id} data-card={b.id} className={`block-card${open ? ' is-open' : ''}${b.hidden ? ' is-hidden' : ''}`}>
+                      <div className="block-card__head">
+                        <button type="button" className="block-card__toggle" aria-expanded={open} onClick={() => setSelected(open ? null : b.id)}>
+                          <span className="block-card__kind">{BLOCK_LABELS[b.kind]}</span>
+                          <span className="block-card__summary">{summary(b)}</span>
+                        </button>
+                        <span className="block-card__actions">
+                          <IconButton label={b.hidden ? 'Show block' : 'Hide block'} size="sm" onClick={() => updateBlock({ ...b, hidden: !b.hidden })}>
+                            {b.hidden ? <Icon.EyeOff size={15} /> : <Icon.Eye size={15} />}
+                          </IconButton>
+                          <IconButton label="Move up" size="sm" onClick={() => move(i, -1)} disabled={i === 0}>
+                            <Icon.Up size={15} />
+                          </IconButton>
+                          <IconButton label="Move down" size="sm" onClick={() => move(i, 1)} disabled={i === doc.blocks.length - 1}>
+                            <Icon.Down size={15} />
+                          </IconButton>
+                        </span>
+                      </div>
+                      {open && (
+                        <div className="block-card__body">
+                          <BlockFields block={b} onChange={updateBlock} />
+                          <div className="block-card__foot">
+                            <Button
+                              size="sm"
+                              variant="clear"
+                              onClick={() => {
+                                const copy = cloneBlock(b)
+                                setBlocks((all) => [...all.slice(0, i + 1), copy, ...all.slice(i + 1)])
+                                setSelected(copy.id)
+                              }}
+                            >
+                              <Icon.Copy size={14} /> Duplicate
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="clear"
+                              className="is-danger"
+                              onClick={() => {
+                                setBlocks((all) => all.filter((x) => x.id !== b.id))
+                                setSelected(null)
+                              }}
+                            >
+                              <Icon.Trash size={14} /> Delete
+                            </Button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            </section>
+          </div>
+        )}
+
+        {panel === 'brand' && (
+          <div className="stack-5">
+            <BrandFields brand={doc.brand} onChange={(brand) => update({ brand })} />
+            {header?.kind === 'header' && (
+              <Field label="Header alignment">
+                <Segmented
+                  label="Header alignment"
+                  stretch
+                  size="sm"
+                  value={header.align}
+                  onChange={(align) => updateBlock({ ...header, align })}
+                  options={[
+                    { value: 'left', label: 'Left' },
+                    { value: 'center', label: 'Centre' },
+                  ]}
+                />
+              </Field>
+            )}
+            {!header && (
+              <Button size="sm" variant="tertiary" onClick={() => setBlocks((all) => [createBlock('header'), ...all])}>
+                <Icon.Plus size={14} /> Add a header to show the logo
+              </Button>
+            )}
+          </div>
+        )}
+
+        {panel === 'style' && <StyleFields style={doc.style} onChange={(style) => update({ style })} />}
+      </div>
+    </>
+  )
+
+  const previewWidth = isNarrow ? undefined : device === 'mobile' ? 375 : 664
+
+  return (
+    <div className="editor">
+      <header className="topbar topbar--editor">
+        <div className="topbar__left">
+          <IconButton label="Back to templates" onClick={onBack}>
+            <Icon.ArrowLeft />
+          </IconButton>
+          <input className="doc-name" value={doc.name} aria-label="Email name" onChange={(e) => update({ name: e.target.value })} />
+        </div>
+        <div className="topbar__center">
+          {!isNarrow && (
+            <Segmented
+              label="Preview device"
+              size="sm"
+              value={device}
+              onChange={setDevice}
+              options={[
+                { value: 'desktop', label: <Icon.Monitor size={16} />, title: 'Desktop preview' },
+                { value: 'mobile', label: <Icon.Phone size={16} />, title: 'Mobile preview' },
+              ]}
+            />
+          )}
+          <Segmented
+            label="Email theme"
+            size="sm"
+            value={doc.style.theme}
+            onChange={(theme) => update({ style: { ...doc.style, theme } })}
+            options={[
+              { value: 'light', label: <Icon.Sun size={16} />, title: 'Light email' },
+              { value: 'dark', label: <Icon.Moon size={16} />, title: 'Dark email' },
+            ]}
+          />
+        </div>
+        <div className="topbar__right">
+          <span className="hide-sm">
+            <IconButton label="Undo (⌘Z)" onClick={undo} disabled={!canUndo}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M9 14 4 9l5-5" />
+                <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+              </svg>
+            </IconButton>
+            <IconButton label="Redo (⇧⌘Z)" onClick={redo} disabled={!canRedo}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="m15 14 5-5-5-5" />
+                <path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
+              </svg>
+            </IconButton>
+          </span>
+          <UiThemeToggle value={uiTheme} onChange={setUiTheme} compact />
+          <Button variant="primary" size="sm" onClick={() => setExportOpen(true)}>
+            <Icon.Download size={16} /> <span className="hide-xs">Export</span>
+          </Button>
+        </div>
+      </header>
+
+      <div className="editor__body">
+        {!isNarrow && <aside className="panel">{panelBody}</aside>}
+
+        <main className={`preview preview--${isNarrow ? 'fluid' : device}`} onClick={(e) => e.target === e.currentTarget && setSelected(null)}>
+          <div className="preview__inbox" style={{ width: previewWidth }}>
+            <div className="inbox-line">
+              <span className="inbox-line__from">{doc.brand.name || 'Sender'}</span>
+              <span className="inbox-line__subject">{doc.subject}</span>
+              <span className="inbox-line__pre">{doc.preheader}</span>
+            </div>
+          </div>
+          <div className="preview__device" style={{ width: previewWidth }}>
+            <EmailFrame html={html} width={previewWidth ?? Math.min(window.innerWidth, 664)} onSelect={selectFromPreview} title="Email preview" />
+          </div>
+        </main>
+      </div>
+
+      {isNarrow && (
+        <>
+          <div className="mobile-dock">
+            <Button variant="primary" onClick={() => setSheetOpen(true)}>
+              <Icon.Sliders size={16} /> Edit
+            </Button>
+          </div>
+          {sheetOpen && (
+            <div className="sheet-backdrop" onMouseDown={(e) => e.target === e.currentTarget && setSheetOpen(false)}>
+              <div className="sheet panel" role="dialog" aria-label="Edit email">
+                <div className="sheet-handle" aria-hidden />
+                <div className="sheet__head">
+                  <span className="dialog__title">Edit</span>
+                  <IconButton label="Close" variant="muted" onClick={() => setSheetOpen(false)}>
+                    <Icon.Close size={16} />
+                  </IconButton>
+                </div>
+                {panelBody}
+              </div>
+            </div>
+          )}
+        </>
+      )}
+
+      <Dialog open={addOpen} onClose={() => setAddOpen(false)} title="Add block">
+        <div className="add-grid">
+          {(Object.keys(BLOCK_LABELS) as BlockKind[]).map((k) => (
+            <button key={k} type="button" className="add-card" onClick={() => addBlock(k)}>
+              {BLOCK_LABELS[k]}
+            </button>
+          ))}
+        </div>
+        <p className="field__hint" style={{ marginTop: 12 }}>
+          {selected ? 'Inserted after the selected block.' : 'Inserted above the footer.'}
+        </p>
+      </Dialog>
+
+      <ExportDialog open={exportOpen} onClose={() => setExportOpen(false)} doc={doc} />
+    </div>
+  )
+}

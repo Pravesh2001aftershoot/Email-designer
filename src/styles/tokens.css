@@ -1,0 +1,165 @@
+/*
+ * Design tokens — mirrored from the product Storybook (storev3 · Foundations).
+ * L0 = raw grey ramp, L1 = semantic roles. Components use L1 only.
+ * The Storybook ships a light theme; the dark theme below is derived from
+ * the same ramp (see designsystem.md → "Dark theme").
+ */
+
+:root {
+  /* L0 — grey ramp (exact Storybook values) */
+  --grey-0: #ffffff;
+  --grey-50: #fafafa;
+  --grey-75: #f6f6f6;
+  --grey-100: #f4f4f5;
+  --grey-150: #e4e4e7;
+  --grey-200: #e2e2e2;
+  --grey-250: #d4d4d8;
+  --grey-300: #c6c6c6;
+  --grey-350: #ababab;
+  --grey-400: #a1a1aa;
+  --grey-450: #919191;
+  --grey-500: #777777;
+  --grey-550: #71717a;
+  --grey-600: #5e5e5e;
+  --grey-650: #52525b;
+  --grey-700: #474747;
+  --grey-750: #3f3f46;
+  --grey-800: #303030;
+  --grey-825: #27272a;
+  --grey-850: #242424;
+  --grey-875: #1c1c1c;
+  --grey-900: #181818;
+  --grey-925: #171717;
+  --grey-950: #111111;
+  --grey-1000: #09090b;
+
+  --red-50: #fef2f2;
+  --red-300: #fca5a5;
+  --red-600: #dc2626;
+  --green-50: #f0fdf4;
+  --green-700: #15803d;
+  --amber-50: #fffbeb;
+  --amber-700: #b45309;
+
+  /* Typography */
+  --font-sans: 'Geist', 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --text-10: 0.625rem;
+  --text-11: 0.6875rem;
+  --text-12: 0.75rem;
+  --text-13: 0.8125rem;
+  --text-14: 0.875rem;
+  --text-16: 1rem;
+  --text-20: 1.25rem;
+  --text-24: 1.5rem;
+  --text-30: 1.875rem;
+  --text-48: 3rem;
+
+  --tracking-tight: -0.03em;
+  --tracking-tighter: -0.04em;
+  --tracking-wide: 0.12em;
+
+  /* Radius */
+  --radius: 0.75rem; /* 12 — cards, panels */
+  --radius-sm: calc(var(--radius) - 4px); /* 8 — controls */
+  --radius-md: calc(var(--radius) - 2px); /* 10 */
+  --radius-2xl: 1rem; /* 16 — floating panels, sheets */
+  --radius-3xl: 1.5rem; /* 24 — dialogs on desktop */
+  --radius-pill: 999px;
+
+  /* Spacing (4px grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-fast: 120ms;
+  --dur: 200ms;
+  --dur-slow: 320ms;
+
+  /* L1 — semantic (light) */
+  --surface-0: var(--grey-50);
+  --surface-1: var(--grey-0);
+  --surface-2: var(--grey-75);
+  --surface-3: var(--grey-150);
+  --surface-disabled: color-mix(in srgb, var(--grey-200) 20%, transparent);
+
+  --type-0: var(--grey-900);
+  --type-1: var(--grey-700);
+  --type-2: var(--grey-550);
+  --type-3: var(--grey-450);
+  --type-inverse: var(--grey-50);
+  --type-disabled: color-mix(in srgb, var(--grey-500) 40%, transparent);
+  --type-error: var(--red-600);
+  --type-success: var(--green-700);
+
+  --primary: var(--grey-900);
+  --primary-hover: var(--grey-800);
+  --primary-foreground: var(--grey-50);
+
+  --edge-0: var(--grey-900);
+  --edge-3: var(--grey-450);
+  --edge-4: var(--grey-150);
+  --edge-5: var(--grey-75);
+  --edge-focus: var(--grey-900);
+
+  --scrim-40: color-mix(in srgb, var(--grey-950) 40%, transparent);
+  --focus-halo: color-mix(in srgb, var(--grey-950) 5%, transparent);
+  --focus-halo-strong: color-mix(in srgb, var(--grey-950) 10%, transparent);
+  --control-off: var(--grey-250);
+
+  --shadow-1: 0 1px 3px #00000026;
+  --shadow-2: 0 1px 2px #0000000f, 0 8px 24px -6px #0000001f;
+  --shadow-3: 0 2px 6px #00000014, 0 24px 64px -12px #00000040;
+
+  color-scheme: light;
+}
+
+/* L1 — semantic (dark). Same roles, inverted ramp. */
+[data-theme='dark'] {
+  --surface-0: var(--grey-950);
+  --surface-1: var(--grey-900);
+  --surface-2: var(--grey-850);
+  --surface-3: var(--grey-800);
+  --surface-disabled: color-mix(in srgb, var(--grey-600) 40%, transparent);
+
+  --type-0: var(--grey-50);
+  --type-1: var(--grey-300);
+  --type-2: var(--grey-400);
+  --type-3: var(--grey-500);
+  --type-inverse: var(--grey-900);
+  --type-disabled: color-mix(in srgb, var(--grey-0) 40%, transparent);
+  --type-error: var(--red-300);
+
+  --primary: var(--grey-50);
+  --primary-hover: var(--grey-200);
+  --primary-foreground: var(--grey-900);
+
+  --edge-0: var(--grey-50);
+  --edge-3: var(--grey-600);
+  --edge-4: var(--grey-800);
+  --edge-5: var(--grey-850);
+  --edge-focus: var(--grey-50);
+
+  --scrim-40: color-mix(in srgb, #000 60%, transparent);
+  --focus-halo: color-mix(in srgb, var(--grey-0) 8%, transparent);
+  --focus-halo-strong: color-mix(in srgb, var(--grey-0) 14%, transparent);
+  --control-off: var(--grey-700);
+
+  --shadow-1: 0 1px 3px #00000066;
+  --shadow-2: 0 1px 2px #00000040, 0 8px 24px -6px #00000080;
+  --shadow-3: 0 2px 6px #00000040, 0 24px 64px -12px #000000b3;
+
+  color-scheme: dark;
+}

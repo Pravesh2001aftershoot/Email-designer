@@ -1,0 +1,224 @@
+/**
+ * Email document model.
+ *
+ * An email is an ordered list of blocks plus document-level settings
+ * (theme, accent, fonts, brand). Every output — the live preview, the
+ * dashboard thumbnails, and the PNG / PDF / HTML exports — is produced from
+ * this one structure by `renderEmail()` so they can never drift apart.
+ */
+
+export type Purpose = 'transactional' | 'communication' | 'promotional'
+export type EmailTheme = 'light' | 'dark'
+export type Align = 'left' | 'center'
+
+export type FontPairId = 'editorial' | 'modern' | 'classic' | 'websafe'
+export type AccentId = 'ink' | 'sand' | 'clay' | 'olive' | 'navy' | 'oxblood'
+export type ButtonShape = 'square' | 'soft' | 'pill'
+
+/**
+ * How an image is placed in its slot.
+ * - natural: shown at its own aspect ratio, never cropped (default)
+ * - contain: placed inside a uniform frame, letterboxed, never cropped
+ * - cover:   fills a uniform frame, cropped around the focal point
+ */
+export type ImageFit = 'natural' | 'contain' | 'cover'
+
+export interface ImageRef {
+  src: string
+  alt: string
+  /** Intrinsic pixel size; used for ratio maths. */
+  w: number
+  h: number
+  /** Normalised focal point (0–1) used when the image is cropped. */
+  focal?: { x: number; y: number }
+}
+
+export interface BlockBase {
+  id: string
+  hidden?: boolean
+}
+
+export interface HeaderBlock extends BlockBase {
+  kind: 'header'
+  align: Align
+  linkLabel: string
+  linkUrl: string
+}
+
+export interface ImageBlock extends BlockBase {
+  kind: 'image'
+  image: ImageRef
+  /** Edge-to-edge (no side padding). */
+  bleed: boolean
+  fit: ImageFit
+  /** Frame ratio (w / h) used by contain and cover. */
+  ratio: number
+  caption: string
+  url: string
+}
+
+export interface TextBlock extends BlockBase {
+  kind: 'text'
+  eyebrow: string
+  heading: string
+  body: string
+  align: Align
+  size: 'display' | 'title' | 'body' | 'small'
+}
+
+export interface ButtonBlock extends BlockBase {
+  kind: 'button'
+  label: string
+  url: string
+  align: Align
+  variant: 'solid' | 'outline' | 'link'
+  secondaryLabel: string
+  secondaryUrl: string
+}
+
+export interface GalleryItem {
+  image: ImageRef
+  title: string
+  meta: string
+  url: string
+}
+
+export interface GalleryBlock extends BlockBase {
+  kind: 'gallery'
+  items: GalleryItem[]
+  /** Items per row on desktop. Rows stack to one column on mobile. */
+  columns: 1 | 2 | 3
+  fit: ImageFit
+  ratio: number
+  align: Align
+}
+
+export interface SplitBlock extends BlockBase {
+  kind: 'split'
+  image: ImageRef
+  side: 'left' | 'right'
+  eyebrow: string
+  heading: string
+  body: string
+  linkLabel: string
+  linkUrl: string
+}
+
+export interface DividerBlock extends BlockBase {
+  kind: 'divider'
+}
+
+export interface SpacerBlock extends BlockBase {
+  kind: 'spacer'
+  size: 'sm' | 'md' | 'lg'
+}
+
+export interface Row {
+  label: string
+  value: string
+}
+
+export interface DetailsBlock extends BlockBase {
+  kind: 'details'
+  title: string
+  rows: Row[]
+}
+
+export interface OrderItem {
+  image: ImageRef | null
+  title: string
+  meta: string
+  qty: string
+  price: string
+}
+
+export interface OrderBlock extends BlockBase {
+  kind: 'order'
+  title: string
+  items: OrderItem[]
+  totals: Row[]
+}
+
+export interface CodeBlock extends BlockBase {
+  kind: 'code'
+  /** 'otp' renders spaced digits; 'coupon' renders a bordered promo code. */
+  style: 'otp' | 'coupon'
+  label: string
+  code: string
+  note: string
+}
+
+export interface QuoteBlock extends BlockBase {
+  kind: 'quote'
+  text: string
+  cite: string
+}
+
+export interface FooterBlock extends BlockBase {
+  kind: 'footer'
+  links: Row[]
+  address: string
+  note: string
+  unsubscribe: boolean
+}
+
+export type Block =
+  | HeaderBlock
+  | ImageBlock
+  | TextBlock
+  | ButtonBlock
+  | GalleryBlock
+  | SplitBlock
+  | DividerBlock
+  | SpacerBlock
+  | DetailsBlock
+  | OrderBlock
+  | CodeBlock
+  | QuoteBlock
+  | FooterBlock
+
+export type BlockKind = Block['kind']
+
+export interface Brand {
+  name: string
+  showLogo: boolean
+  logo: ImageRef | null
+  /** Variant used in dark emails. Auto-generated (inverted) on upload; replaceable. */
+  logoDark?: ImageRef | null
+  /** Rendered logo height in px. */
+  logoHeight: number
+}
+
+export interface EmailStyle {
+  theme: EmailTheme
+  accent: AccentId
+  fonts: FontPairId
+  buttonShape: ButtonShape
+}
+
+export interface EmailDoc {
+  id: string
+  templateId: string
+  name: string
+  purpose: Purpose
+  subject: string
+  preheader: string
+  style: EmailStyle
+  brand: Brand
+  blocks: Block[]
+  updatedAt: number
+}
+
+export interface Template {
+  id: string
+  name: string
+  purpose: Purpose
+  description: string
+  /** Words used to match a free-text brief to this template. */
+  tags: string[]
+  subject: string
+  preheader: string
+  /** Suggested defaults; the user's brand kit and choices override them. */
+  style?: Partial<EmailStyle>
+  blocks: () => Block[]
+}

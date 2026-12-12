@@ -1,0 +1,475 @@
+import { SAMPLE, item as makeItem } from '../email/blocks'
+import { COMMON_RATIOS, cropLoss, leastCropRatio, ratioLabel, ratioOf } from '../email/images'
+import type { Align, Block, GalleryBlock, ImageFit, ImageRef, OrderItem, Row } from '../email/types'
+import { ImageInput } from './ImageInput'
+import { Icon } from './ui/icons'
+import { Button, Field, IconButton, Segmented, Select, Switch, TextInput } from './ui/primitives'
+
+/** Form for one block. Every kind gets a hand-written form — clearer than a schema. */
+export function BlockFields({ block, onChange }: { block: Block; onChange: (b: Block) => void }) {
+  const set = <T extends Block>(p: Partial<T>) => onChange({ ...block, ...p } as Block)
+
+  switch (block.kind) {
+    case 'header':
+      return (
+        <div className="stack-4">
+          <AlignField value={block.align} onChange={(align) => set({ align })} />
+          <div className="grid-2">
+            <Field label="Link label">
+              <TextInput value={block.linkLabel} onChange={(linkLabel) => set({ linkLabel })} placeholder="e.g. View online" />
+            </Field>
+            <Field label="Link URL">
+              <TextInput value={block.linkUrl} onChange={(linkUrl) => set({ linkUrl })} />
+            </Field>
+          </div>
+          <p className="field__hint">Logo and brand name are set in the Brand tab.</p>
+        </div>
+      )
+
+    case 'text':
+      return (
+        <div className="stack-4">
+          <Field label="Eyebrow">
+            <TextInput value={block.eyebrow} onChange={(eyebrow) => set({ eyebrow })} placeholder="Small label above the heading" />
+          </Field>
+          <Field label="Heading">
+            <TextInput multiline rows={2} value={block.heading} onChange={(heading) => set({ heading })} />
+          </Field>
+          <Field label="Body" hint="Blank line = new paragraph. **bold** and [link](https://…) are supported.">
+            <TextInput multiline rows={5} value={block.body} onChange={(body) => set({ body })} />
+          </Field>
+          <div className="grid-2">
+            <Field label="Size">
+              <Select
+                value={block.size}
+                onChange={(size) => set({ size })}
+                options={[
+                  { value: 'display', label: 'Display' },
+                  { value: 'title', label: 'Title' },
+                  { value: 'body', label: 'Heading' },
+                  { value: 'small', label: 'Small print' },
+                ]}
+              />
+            </Field>
+            <AlignField value={block.align} onChange={(align) => set({ align })} />
+          </div>
+        </div>
+      )
+
+    case 'button':
+      return (
+        <div className="stack-4">
+          <div className="grid-2">
+            <Field label="Label">
+              <TextInput value={block.label} onChange={(label) => set({ label })} />
+            </Field>
+            <Field label="URL">
+              <TextInput value={block.url} onChange={(url) => set({ url })} />
+            </Field>
+          </div>
+          <Field label="Style">
+            <Segmented
+              label="Button style"
+              stretch
+              size="sm"
+              value={block.variant}
+              onChange={(variant) => set({ variant })}
+              options={[
+                { value: 'solid', label: 'Solid' },
+                { value: 'outline', label: 'Outline' },
+                { value: 'link', label: 'Text link' },
+              ]}
+            />
+          </Field>
+          <div className="grid-2">
+            <Field label="Secondary link">
+              <TextInput value={block.secondaryLabel} onChange={(secondaryLabel) => set({ secondaryLabel })} placeholder="Optional" />
+            </Field>
+            <Field label="Secondary URL">
+              <TextInput value={block.secondaryUrl} onChange={(secondaryUrl) => set({ secondaryUrl })} />
+            </Field>
+          </div>
+          <AlignField value={block.align} onChange={(align) => set({ align })} />
+        </div>
+      )
+
+    case 'image':
+      return (
+        <div className="stack-4">
+          <ImageInput value={block.image} onChange={(image) => set({ image })} showFocal={block.fit === 'cover'} frameRatio={block.ratio} />
+          <FitControl fit={block.fit} ratio={block.ratio} images={[block.image]} onChange={(fit, ratio) => set({ fit, ratio })} />
+          <Switch checked={block.bleed} onChange={(bleed) => set({ bleed })} label="Full width" hint="Edge to edge, no side margins" />
+          <div className="grid-2">
+            <Field label="Caption">
+              <TextInput value={block.caption} onChange={(caption) => set({ caption })} placeholder="Optional" />
+            </Field>
+            <Field label="Link URL">
+              <TextInput value={block.url} onChange={(url) => set({ url })} placeholder="Optional" />
+            </Field>
+          </div>
+        </div>
+      )
+
+    case 'gallery':
+      return <GalleryFields block={block} onChange={onChange} />
+
+    case 'split':
+      return (
+        <div className="stack-4">
+          <ImageInput value={block.image} onChange={(image) => set({ image })} compact />
+          <Field label="Image side">
+            <Segmented
+              label="Image side"
+              stretch
+              size="sm"
+              value={block.side}
+              onChange={(side) => set({ side })}
+              options={[
+                { value: 'left', label: 'Left' },
+                { value: 'right', label: 'Right' },
+              ]}
+            />
+          </Field>
+          <Field label="Eyebrow">
+            <TextInput value={block.eyebrow} onChange={(eyebrow) => set({ eyebrow })} />
+          </Field>
+          <Field label="Heading">
+            <TextInput value={block.heading} onChange={(heading) => set({ heading })} />
+          </Field>
+          <Field label="Body">
+            <TextInput multiline value={block.body} onChange={(body) => set({ body })} />
+          </Field>
+          <div className="grid-2">
+            <Field label="Link label">
+              <TextInput value={block.linkLabel} onChange={(linkLabel) => set({ linkLabel })} />
+            </Field>
+            <Field label="Link URL">
+              <TextInput value={block.linkUrl} onChange={(linkUrl) => set({ linkUrl })} />
+            </Field>
+          </div>
+          <p className="field__hint">Image keeps its own ratio. On mobile the image stacks above the text.</p>
+        </div>
+      )
+
+    case 'divider':
+      return <p className="field__hint">A hairline rule in the border colour.</p>
+
+    case 'spacer':
+      return (
+        <Field label="Height">
+          <Segmented
+            label="Spacer height"
+            stretch
+            size="sm"
+            value={block.size}
+            onChange={(size) => set({ size })}
+            options={[
+              { value: 'sm', label: 'Small' },
+              { value: 'md', label: 'Medium' },
+              { value: 'lg', label: 'Large' },
+            ]}
+          />
+        </Field>
+      )
+
+    case 'details':
+      return (
+        <div className="stack-4">
+          <Field label="Title">
+            <TextInput value={block.title} onChange={(title) => set({ title })} placeholder="Optional" />
+          </Field>
+          <RowsEditor rows={block.rows} onChange={(rows) => set({ rows })} labelA="Label" labelB="Value" />
+        </div>
+      )
+
+    case 'order':
+      return (
+        <div className="stack-4">
+          <Field label="Title">
+            <TextInput value={block.title} onChange={(title) => set({ title })} />
+          </Field>
+          <OrderItemsEditor items={block.items} onChange={(items) => set({ items })} />
+          <span className="field__label">Totals (last row is emphasised)</span>
+          <RowsEditor rows={block.totals} onChange={(totals) => set({ totals })} labelA="Label" labelB="Amount" />
+        </div>
+      )
+
+    case 'code':
+      return (
+        <div className="stack-4">
+          <Field label="Style">
+            <Segmented
+              label="Code style"
+              stretch
+              size="sm"
+              value={block.style}
+              onChange={(style) => set({ style })}
+              options={[
+                { value: 'otp', label: 'Passcode' },
+                { value: 'coupon', label: 'Coupon' },
+              ]}
+            />
+          </Field>
+          <div className="grid-2">
+            <Field label="Label">
+              <TextInput value={block.label} onChange={(label) => set({ label })} />
+            </Field>
+            <Field label="Code">
+              <TextInput value={block.code} onChange={(code) => set({ code })} />
+            </Field>
+          </div>
+          <Field label="Note">
+            <TextInput value={block.note} onChange={(note) => set({ note })} />
+          </Field>
+        </div>
+      )
+
+    case 'quote':
+      return (
+        <div className="stack-4">
+          <Field label="Quote">
+            <TextInput multiline value={block.text} onChange={(text) => set({ text })} />
+          </Field>
+          <Field label="Attribution">
+            <TextInput value={block.cite} onChange={(cite) => set({ cite })} />
+          </Field>
+        </div>
+      )
+
+    case 'footer':
+      return (
+        <div className="stack-4">
+          <span className="field__label">Links</span>
+          <RowsEditor rows={block.links} onChange={(links) => set({ links })} labelA="Label" labelB="URL" />
+          <Field label="Address">
+            <TextInput multiline rows={2} value={block.address} onChange={(address) => set({ address })} />
+          </Field>
+          <Field label="Note">
+            <TextInput multiline rows={2} value={block.note} onChange={(note) => set({ note })} />
+          </Field>
+          <Switch
+            checked={block.unsubscribe}
+            onChange={(unsubscribe) => set({ unsubscribe })}
+            label="Unsubscribe links"
+            hint="Required for marketing email. Uses {{unsubscribe_url}} merge tags."
+          />
+        </div>
+      )
+  }
+}
+
+function AlignField({ value, onChange }: { value: Align; onChange: (a: Align) => void }) {
+  return (
+    <Field label="Alignment">
+      <Segmented
+        label="Alignment"
+        stretch
+        size="sm"
+        value={value}
+        onChange={onChange}
+        options={[
+          { value: 'left', label: 'Left' },
+          { value: 'center', label: 'Centre' },
+        ]}
+      />
+    </Field>
+  )
+}
+
+/**
+ * Natural / Contain / Crop + frame ratio. Shows how much each image would
+ * lose to cropping so the user can keep it "as little as possible".
+ */
+function FitControl({ fit, ratio, images, onChange }: { fit: ImageFit; ratio: number; images: ImageRef[]; onChange: (fit: ImageFit, ratio: number) => void }) {
+  const best = leastCropRatio(images)
+  const maxLoss = Math.max(0, ...images.map((img) => cropLoss(ratioOf(img), ratio)))
+  const ratioValue = COMMON_RATIOS.find((r) => Math.abs(r.value - ratio) < 0.01)?.label ?? '1:1'
+  return (
+    <div className="stack-3 fit-control">
+      <Field label="Image fit">
+        <Segmented<ImageFit>
+          label="Image fit"
+          stretch
+          size="sm"
+          value={fit}
+          onChange={(f) => onChange(f, f === 'natural' ? ratio : best)}
+          options={[
+            { value: 'natural', label: 'Natural', title: 'Original aspect ratio, no cropping' },
+            { value: 'contain', label: 'Fit in frame', title: 'Uniform frame, letterboxed, no cropping' },
+            { value: 'cover', label: 'Crop', title: 'Uniform frame, cropped around a focal point' },
+          ]}
+        />
+      </Field>
+      {fit === 'natural' && <p className="field__hint">Shown at the original ratio — nothing is cropped.</p>}
+      {fit !== 'natural' && (
+        <>
+          <Field label="Frame ratio">
+            <div className="ratio-row">
+              <Select
+                value={ratioValue}
+                onChange={(label) => onChange(fit, COMMON_RATIOS.find((r) => r.label === label)!.value)}
+                options={COMMON_RATIOS.map((r) => ({ value: r.label, label: r.label }))}
+              />
+              <Button size="sm" variant="tertiary" onClick={() => onChange(fit, best)} title="Pick the ratio that crops the least">
+                <Icon.Sparkle size={14} /> Least crop ({ratioLabel(best)})
+              </Button>
+            </div>
+          </Field>
+          {fit === 'cover' ? (
+            <p className={`field__hint${maxLoss > 0.3 ? ' field__hint--warn' : ''}`}>
+              {maxLoss < 0.01 ? 'No cropping at this ratio.' : `Crops up to ${Math.round(maxLoss * 100)}% of an image. Set focal points so the subject stays in frame.`}
+            </p>
+          ) : (
+            <p className="field__hint">Images sit inside equal frames on a soft background — nothing is cropped.</p>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
+
+function GalleryFields({ block, onChange }: { block: GalleryBlock; onChange: (b: Block) => void }) {
+  const set = (p: Partial<GalleryBlock>) => onChange({ ...block, ...p })
+  const setItem = (i: number, p: Partial<GalleryBlock['items'][number]>) =>
+    set({ items: block.items.map((it, j) => (j === i ? { ...it, ...p } : it)) })
+  const move = (i: number, d: -1 | 1) => {
+    const items = [...block.items]
+    const j = i + d
+    if (j < 0 || j >= items.length) return
+    ;[items[i], items[j]] = [items[j], items[i]]
+    set({ items })
+  }
+  return (
+    <div className="stack-4">
+      <div className="grid-2">
+        <Field label="Per row">
+          <Segmented
+            label="Items per row"
+            stretch
+            size="sm"
+            value={String(block.columns) as '1' | '2' | '3'}
+            onChange={(v) => set({ columns: Number(v) as 1 | 2 | 3 })}
+            options={[
+              { value: '1', label: '1' },
+              { value: '2', label: '2' },
+              { value: '3', label: '3' },
+            ]}
+          />
+        </Field>
+        <Field label="Caption align">
+          <Segmented
+            label="Caption alignment"
+            stretch
+            size="sm"
+            value={block.align}
+            onChange={(align) => set({ align })}
+            options={[
+              { value: 'left', label: 'Left' },
+              { value: 'center', label: 'Centre' },
+            ]}
+          />
+        </Field>
+      </div>
+      <FitControl fit={block.fit} ratio={block.ratio} images={block.items.map((i) => i.image)} onChange={(fit, ratio) => set({ fit, ratio })} />
+      {block.fit === 'natural' && block.columns > 1 && (
+        <p className="field__hint">Each row is justified: images share one height and keep their own widths, so mixed portrait and landscape shots fit without cropping.</p>
+      )}
+      <div className="stack-3">
+        {block.items.map((it, i) => (
+          <div className="sub-card" key={i}>
+            <div className="sub-card__head">
+              <span className="field__label">Item {i + 1}</span>
+              <span className="sub-card__actions">
+                <IconButton label="Move up" size="sm" onClick={() => move(i, -1)} disabled={i === 0}>
+                  <Icon.Up size={14} />
+                </IconButton>
+                <IconButton label="Move down" size="sm" onClick={() => move(i, 1)} disabled={i === block.items.length - 1}>
+                  <Icon.Down size={14} />
+                </IconButton>
+                <IconButton label="Remove item" size="sm" onClick={() => set({ items: block.items.filter((_, j) => j !== i) })} disabled={block.items.length <= 1}>
+                  <Icon.Trash size={14} />
+                </IconButton>
+              </span>
+            </div>
+            <ImageInput value={it.image} onChange={(image) => setItem(i, { image })} showFocal={block.fit === 'cover'} frameRatio={block.ratio} compact />
+            <div className="grid-2">
+              <Field label="Title">
+                <TextInput value={it.title} onChange={(title) => setItem(i, { title })} placeholder="Optional" />
+              </Field>
+              <Field label="Meta / price">
+                <TextInput value={it.meta} onChange={(meta) => setItem(i, { meta })} placeholder="Optional" />
+              </Field>
+            </div>
+            <Field label="Link URL">
+              <TextInput value={it.url} onChange={(url) => setItem(i, { url })} placeholder="Optional" />
+            </Field>
+          </div>
+        ))}
+        <Button size="sm" variant="tertiary" onClick={() => set({ items: [...block.items, makeItem(SAMPLE.lounge)] })} disabled={block.items.length >= 9}>
+          <Icon.Plus size={14} /> Add image
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+function RowsEditor({ rows, onChange, labelA, labelB }: { rows: Row[]; onChange: (r: Row[]) => void; labelA: string; labelB: string }) {
+  const setRow = (i: number, p: Partial<Row>) => onChange(rows.map((r, j) => (j === i ? { ...r, ...p } : r)))
+  return (
+    <div className="rows-editor">
+      {rows.map((r, i) => (
+        <div className="rows-editor__row" key={i}>
+          <input className="input input--sm" aria-label={labelA} placeholder={labelA} value={r.label} onChange={(e) => setRow(i, { label: e.target.value })} />
+          <input className="input input--sm" aria-label={labelB} placeholder={labelB} value={r.value} onChange={(e) => setRow(i, { value: e.target.value })} />
+          <IconButton label="Remove row" size="sm" onClick={() => onChange(rows.filter((_, j) => j !== i))}>
+            <Icon.Close size={14} />
+          </IconButton>
+        </div>
+      ))}
+      <Button size="sm" variant="tertiary" onClick={() => onChange([...rows, { label: '', value: '' }])}>
+        <Icon.Plus size={14} /> Add row
+      </Button>
+    </div>
+  )
+}
+
+function OrderItemsEditor({ items, onChange }: { items: OrderItem[]; onChange: (i: OrderItem[]) => void }) {
+  const setItem = (i: number, p: Partial<OrderItem>) => onChange(items.map((it, j) => (j === i ? { ...it, ...p } : it)))
+  return (
+    <div className="stack-3">
+      {items.map((it, i) => (
+        <div className="sub-card" key={i}>
+          <div className="sub-card__head">
+            <span className="field__label">Line {i + 1}</span>
+            <span className="sub-card__actions">
+              <IconButton label={it.image ? 'Remove image' : 'Add image'} size="sm" onClick={() => setItem(i, { image: it.image ? null : SAMPLE.watch })}>
+                <Icon.Image size={14} />
+              </IconButton>
+              <IconButton label="Remove line" size="sm" onClick={() => onChange(items.filter((_, j) => j !== i))}>
+                <Icon.Trash size={14} />
+              </IconButton>
+            </span>
+          </div>
+          {it.image && <ImageInput value={it.image} onChange={(image) => setItem(i, { image })} compact maxW={400} />}
+          <div className="grid-2">
+            <Field label="Title">
+              <TextInput value={it.title} onChange={(title) => setItem(i, { title })} />
+            </Field>
+            <Field label="Variant">
+              <TextInput value={it.meta} onChange={(meta) => setItem(i, { meta })} />
+            </Field>
+            <Field label="Qty">
+              <TextInput value={it.qty} onChange={(qty) => setItem(i, { qty })} />
+            </Field>
+            <Field label="Price">
+              <TextInput value={it.price} onChange={(price) => setItem(i, { price })} />
+            </Field>
+          </div>
+        </div>
+      ))}
+      <Button size="sm" variant="tertiary" onClick={() => onChange([...items, { image: null, title: 'Item', meta: '', qty: '1', price: '$0.00' }])}>
+        <Icon.Plus size={14} /> Add line
+      </Button>
+    </div>
+  )
+}
