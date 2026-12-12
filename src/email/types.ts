@@ -57,6 +57,43 @@ export interface ImageBlock extends BlockBase {
   url: string
 }
 
+export type IllustrationId =
+  | 'gallery'
+  | 'lock'
+  | 'download'
+  | 'hourglass'
+  | 'heart'
+  | 'print'
+  | 'album'
+  | 'receipt'
+  | 'check'
+  | 'calendar'
+  | 'camera'
+  | 'aperture'
+  | 'envelope'
+  | 'star'
+  | 'sun'
+  | 'gift'
+
+/**
+ * What sits behind an illustration.
+ * - none:  the drawing alone
+ * - wash:  a soft accent-tinted circle
+ * - panel: a full-width quiet panel, like a gallery cover without the photo
+ */
+export type IllustrationBackdrop = 'none' | 'wash' | 'panel'
+
+/** A minimal vector drawing, used instead of photographs (see illustrations.ts). */
+export interface IllustrationBlock extends BlockBase {
+  kind: 'illustration'
+  name: IllustrationId
+  size: 'sm' | 'md' | 'lg'
+  align: Align
+  backdrop: IllustrationBackdrop
+  /** Set only on export copies: the drawing rasterised to PNG for email clients. */
+  baked?: ImageRef
+}
+
 export interface TextBlock extends BlockBase {
   kind: 'text'
   eyebrow: string
@@ -165,6 +202,7 @@ export interface FooterBlock extends BlockBase {
 export type Block =
   | HeaderBlock
   | ImageBlock
+  | IllustrationBlock
   | TextBlock
   | ButtonBlock
   | GalleryBlock

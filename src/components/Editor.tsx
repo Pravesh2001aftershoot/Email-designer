@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BLOCK_LABELS, cloneBlock, createBlock } from '../email/blocks'
+import { ILLUSTRATIONS } from '../email/illustrations'
 import { renderEmail } from '../email/render'
 import type { Block, BlockKind, EmailDoc } from '../email/types'
 import { useMediaQuery, type UiThemePref } from '../hooks/store'
@@ -61,6 +62,8 @@ function summary(b: Block): string {
       return b.align === 'center' ? 'Centred' : 'Left aligned'
     case 'image':
       return b.image.alt
+    case 'illustration':
+      return ILLUSTRATIONS.find((i) => i.id === b.name)?.label ?? b.name
     case 'gallery':
       return `${b.items.length} images · ${b.columns} per row`
     case 'split':
@@ -215,7 +218,7 @@ export function Editor({
                       </div>
                       {open && (
                         <div className="block-card__body">
-                          <BlockFields block={b} onChange={updateBlock} />
+                          <BlockFields block={b} onChange={updateBlock} style={doc.style} />
                           <div className="block-card__foot">
                             <Button
                               size="sm"

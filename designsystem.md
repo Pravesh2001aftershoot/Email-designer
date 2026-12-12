@@ -15,9 +15,10 @@ Two surfaces share one design language:
 1. **Quiet confidence.** Monochrome first; colour is reserved for one accent.
 2. **Whitespace is the luxury.** Generous gutters (48px), tall section rhythm (32–44px), no boxes around content unless the box is the content (codes, frames).
 3. **Editorial type.** A light display serif for headings with a neutral sans for body, small uppercase tracked eyebrows, and no bold display weights.
-4. **Images are never forced.** Natural aspect ratios by default; justified rows instead of crops (see architecture.md → Images).
-5. **Hairlines over fills.** 1px `border` rules separate content; fills are kept for frames and codes.
-6. **Same roles in light and dark.** Every component reads semantic tokens; themes only swap values.
+4. **Illustration before photography.** Client photos are private; emails lead with a single-weight line drawing and one accent detail, never a stock photo.
+5. **Images are never forced.** Natural aspect ratios by default; justified rows instead of crops (see architecture.md → Images).
+6. **Hairlines over fills.** 1px `border` rules separate content; fills are kept for frames and codes.
+7. **Same roles in light and dark.** Every component reads semantic tokens; themes only swap values.
 
 ## Tokens: tool
 

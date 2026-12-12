@@ -2,15 +2,15 @@ import { templates } from './templates'
 import type { Purpose, Template } from './types'
 
 /**
- * Matches a free-text brief ("receipt for a yoga class booking",
- * "black friday sale on knitwear") to a purpose and a ranked template list.
+ * Matches a free-text brief ("wedding gallery is ready",
+ * "autumn mini sessions in the park") to a purpose and a ranked template list.
  * Deterministic keyword scoring: fast, offline and explainable.
  */
 
 const PURPOSE_WORDS: Record<Purpose, string[]> = {
-  transactional: ['order', 'receipt', 'invoice', 'payment', 'shipping', 'shipped', 'delivery', 'tracking', 'password', 'reset', 'verify', 'verification', 'otp', 'code', 'booking', 'reservation', 'appointment', 'confirm', 'confirmation', 'account', 'security', 'billing', 'refund', 'return'],
-  communication: ['welcome', 'newsletter', 'journal', 'update', 'news', 'announcement', 'announce', 'invite', 'invitation', 'event', 'rsvp', 'thank', 'thanks', 'feedback', 'review', 'survey', 'onboarding', 'digest', 'story', 'changelog', 'feature'],
-  promotional: ['sale', 'discount', 'off', 'offer', 'promo', 'promotion', 'coupon', 'deal', 'launch', 'collection', 'new arrivals', 'drop', 'flash', 'black friday', 'cyber', 'holiday', 'referral', 'refer', 'win back', 'lookbook', 'campaign', '%'],
+  transactional: ['gallery', 'delivered', 'delivery', 'ready', 'download', 'password', 'private', 'pin', 'access', 'expiring', 'expire', 'expires', 'archive', 'proofing', 'favourites', 'favorites', 'selections', 'order', 'invoice', 'payment', 'balance', 'retainer', 'receipt', 'booking', 'booked', 'confirm', 'confirmation', 'contract'],
+  communication: ['welcome', 'reminder', 'prepare', 'what to wear', 'sneak peek', 'preview', 'first look', 'review', 'testimonial', 'feedback', 'thank', 'thanks', 'anniversary', 'news', 'announcement', 'newsletter', 'update', 'dates', 'availability'],
+  promotional: ['sale', 'discount', 'off', 'offer', 'promo', 'coupon', 'code', 'mini', 'minis', 'mini session', 'gift', 'gift card', 'voucher', 'holiday', 'christmas', 'black friday', 'referral', 'refer', 'rebook', 'win back', 'come back', '%'],
 }
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9%\s-]/g, ' ')

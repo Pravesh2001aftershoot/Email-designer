@@ -1,3 +1,4 @@
+import { ILLO_RATIO, ILLO_WIDTH, illustrationColors, illustrationSvg, svgDataUri } from './illustrations'
 import { containSize, justifyRow, objectPosition, ratioOf } from './images'
 import { accentById, buttonRadius, fontPairById, layout, palettes } from './tokens'
 import type {
@@ -10,6 +11,7 @@ import type {
   GalleryBlock,
   GalleryItem,
   HeaderBlock,
+  IllustrationBlock,
   ImageBlock,
   ImageRef,
   OrderBlock,
@@ -141,7 +143,7 @@ function imageBlock(ctx: Ctx, b: ImageBlock) {
   const width = b.bleed ? layout.width : INNER
   let pic: string
   if (b.fit === 'cover') {
-    // Preview only: CSS crop. Exports are baked to real pixels (bakeCrops).
+    // Preview only: CSS crop. Exports are baked to real pixels (bakeForExport).
     const h = Math.round(width / b.ratio)
     pic = img(ctx, b.image, width, `aspect-ratio:${b.ratio};object-fit:cover;object-position:${objectPosition(b.image)}`, h)
   } else if (b.fit === 'contain') {
@@ -156,6 +158,25 @@ function imageBlock(ctx: Ctx, b: ImageBlock) {
     ? `<div style="padding-top:12px;font-family:${ctx.font.body};font-size:12px;line-height:18px;color:${ctx.pal.subtle};text-align:${b.bleed ? 'center' : 'left'}">${inline(b.caption, ctx)}</div>`
     : ''
   return row(ctx, b, link(b.url, pic) + caption, [0, 36], { bleed: b.bleed })
+}
+
+/** Image src for an illustration: the baked PNG on export, an SVG data URI in the preview. */
+export function illustrationSrc(doc: EmailDoc, b: IllustrationBlock) {
+  if (b.baked) return b.baked.src
+  return svgDataUri(illustrationSvg(b.name, illustrationColors(doc.style, b.backdrop === 'panel'), b.backdrop))
+}
+
+function illustration(ctx: Ctx, b: IllustrationBlock) {
+  const w = ILLO_WIDTH[b.size]
+  const h = Math.round(w / ILLO_RATIO)
+  // Decorative: empty alt so screen readers skip it.
+  const pic = `<img src="${esc(illustrationSrc(ctx.doc, b))}" alt="" width="${w}" height="${h}" style="display:inline-block;width:${w}px;max-width:100%;height:auto;border:0;outline:none;text-decoration:none">`
+  if (b.backdrop === 'panel') {
+    const pad = b.size === 'lg' ? 40 : 32
+    const inner = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="${b.align}" bgcolor="${ctx.pal.surfaceAlt}" style="padding:${pad}px ${b.align === 'left' ? 32 : pad}px;background:${ctx.pal.surfaceAlt};text-align:${b.align};font-size:0;line-height:0">${pic}</td></tr></table>`
+    return row(ctx, b, inner, [0, 36])
+  }
+  return row(ctx, b, `<div style="text-align:${b.align};font-size:0;line-height:0">${pic}</div>`, [0, 24])
 }
 
 const TEXT_SIZES = {
@@ -200,7 +221,7 @@ function buttonHtml(ctx: Ctx, label: string, url: string, variant: ButtonBlock['
   const bg = solid ? ctx.accent.fill : 'transparent'
   const fg = solid ? ctx.accent.on : ctx.pal.text
   const border = solid ? ctx.accent.fill : ctx.pal.text
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="display:inline-table"><tr><td align="center" bgcolor="${solid ? bg : ''}" style="border-radius:${r}px;background:${bg}"><a href="${safeUrl(url)}" style="${font};display:inline-block;padding:16px 32px;color:${fg};background:${bg};border:1px solid ${border};border-radius:${r}px">${esc(label)}</a></td></tr></table>`
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="display:inline-table;vertical-align:middle"><tr><td align="center" bgcolor="${solid ? bg : ''}" style="border-radius:${r}px;background:${bg}"><a href="${safeUrl(url)}" style="${font};display:inline-block;padding:16px 32px;color:${fg};background:${bg};border:1px solid ${border};border-radius:${r}px">${esc(label)}</a></td></tr></table>`
 }
 
 function button(ctx: Ctx, b: ButtonBlock) {
@@ -417,6 +438,8 @@ function renderBlock(ctx: Ctx, b: Block): string {
       return header(ctx, b)
     case 'image':
       return imageBlock(ctx, b)
+    case 'illustration':
+      return illustration(ctx, b)
     case 'text':
       return text(ctx, b)
     case 'button':

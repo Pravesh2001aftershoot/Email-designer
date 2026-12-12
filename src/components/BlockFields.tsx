@@ -1,12 +1,13 @@
 import { SAMPLE, item as makeItem } from '../email/blocks'
+import { ILLUSTRATIONS, illustrationColors, illustrationSvg, svgDataUri } from '../email/illustrations'
 import { COMMON_RATIOS, cropLoss, leastCropRatio, ratioLabel, ratioOf } from '../email/images'
-import type { Align, Block, GalleryBlock, ImageFit, ImageRef, OrderItem, Row } from '../email/types'
+import type { Align, Block, EmailStyle, GalleryBlock, IllustrationBlock, ImageFit, ImageRef, OrderItem, Row } from '../email/types'
 import { ImageInput } from './ImageInput'
 import { Icon } from './ui/icons'
 import { Button, Field, IconButton, Segmented, Select, Switch, TextInput } from './ui/primitives'
 
 /** Form for one block. Every kind gets a hand-written form — clearer than a schema. */
-export function BlockFields({ block, onChange }: { block: Block; onChange: (b: Block) => void }) {
+export function BlockFields({ block, onChange, style }: { block: Block; onChange: (b: Block) => void; style: EmailStyle }) {
   const set = <T extends Block>(p: Partial<T>) => onChange({ ...block, ...p } as Block)
 
   switch (block.kind) {
@@ -112,6 +113,9 @@ export function BlockFields({ block, onChange }: { block: Block; onChange: (b: B
 
     case 'gallery':
       return <GalleryFields block={block} onChange={onChange} />
+
+    case 'illustration':
+      return <IllustrationFields block={block} onChange={onChange} style={style} />
 
     case 'split':
       return (
@@ -256,6 +260,65 @@ export function BlockFields({ block, onChange }: { block: Block; onChange: (b: B
         </div>
       )
   }
+}
+
+/** Picker grid drawn in the email's own colours, plus size and backdrop. */
+function IllustrationFields({ block, onChange, style }: { block: IllustrationBlock; onChange: (b: Block) => void; style: EmailStyle }) {
+  const set = (p: Partial<IllustrationBlock>) => onChange({ ...block, ...p })
+  const colors = illustrationColors(style)
+  return (
+    <div className="stack-4">
+      <div className="illo-grid" role="radiogroup" aria-label="Illustration" data-theme-email={style.theme}>
+        {ILLUSTRATIONS.map((il) => (
+          <button
+            key={il.id}
+            type="button"
+            role="radio"
+            aria-checked={block.name === il.id}
+            className="illo-card"
+            style={{ background: colors.paper }}
+            onClick={() => set({ name: il.id })}
+            title={il.label}
+          >
+            <img src={svgDataUri(illustrationSvg(il.id, colors, 'none'))} alt="" />
+            <span className="illo-card__name">{il.label}</span>
+          </button>
+        ))}
+      </div>
+      <Field label="Backdrop">
+        <Segmented
+          label="Backdrop"
+          stretch
+          size="sm"
+          value={block.backdrop}
+          onChange={(backdrop) => set({ backdrop })}
+          options={[
+            { value: 'none', label: 'None' },
+            { value: 'wash', label: 'Soft circle' },
+            { value: 'panel', label: 'Panel' },
+          ]}
+        />
+      </Field>
+      <div className="grid-2">
+        <Field label="Size">
+          <Segmented
+            label="Illustration size"
+            stretch
+            size="sm"
+            value={block.size}
+            onChange={(size) => set({ size })}
+            options={[
+              { value: 'sm', label: 'S' },
+              { value: 'md', label: 'M' },
+              { value: 'lg', label: 'L' },
+            ]}
+          />
+        </Field>
+        <AlignField value={block.align} onChange={(align) => set({ align })} />
+      </div>
+      <p className="field__hint">Drawn in your accent colour, for emails without photos. Exported as a PNG so it shows in Gmail and Outlook.</p>
+    </div>
+  )
 }
 
 function AlignField({ value, onChange }: { value: Align; onChange: (a: Align) => void }) {

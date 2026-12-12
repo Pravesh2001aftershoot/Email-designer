@@ -1,3 +1,4 @@
+import { ILLO_RATIO, ILLO_WIDTH, illustrationColors, illustrationSvg, svgDataUri } from './illustrations'
 import type { Block, EmailDoc, ImageRef } from './types'
 
 /**
@@ -69,7 +70,7 @@ export const ratioLabel = (value: number) =>
 export const objectPosition = (img: ImageRef) =>
   `${Math.round((img.focal?.x ?? 0.5) * 100)}% ${Math.round((img.focal?.y ?? 0.5) * 100)}%`
 
-function loadImage(src: string): Promise<HTMLImageElement> {
+export function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image()
     if (!src.startsWith('data:') && !src.startsWith('blob:')) img.crossOrigin = 'anonymous'
@@ -160,15 +161,32 @@ export async function cropImage(img: ImageRef, R: number, outW: number): Promise
   return { src: canvas.toDataURL('image/jpeg', 0.9), alt: img.alt, w, h }
 }
 
+/** Draw an SVG to a PNG at `scale`× its display size (crisp on retina screens). */
+export async function rasterizeSvg(svg: string, w: number, h: number, scale = 3): Promise<ImageRef> {
+  const el = await loadImage(svgDataUri(svg))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(w * scale)
+  canvas.height = Math.round(h * scale)
+  canvas.getContext('2d')!.drawImage(el, 0, 0, canvas.width, canvas.height)
+  return { src: canvas.toDataURL('image/png'), alt: '', w: canvas.width, h: canvas.height }
+}
+
 /**
- * Replace every `cover` image with a real cropped bitmap and switch it to
- * `natural`. Email clients do not reliably support object-fit, so exports
- * must contain pixels that are already cropped.
+ * Prepare a doc for export:
+ * - Every `cover` image becomes a real cropped bitmap (switched to `natural`),
+ *   because email clients do not reliably support object-fit.
+ * - Every illustration is rasterised to PNG, because Gmail and Outlook do
+ *   not render SVG.
  */
-export async function bakeCrops(doc: EmailDoc): Promise<EmailDoc> {
+export async function bakeForExport(doc: EmailDoc): Promise<EmailDoc> {
   const blocks: Block[] = []
   for (const block of doc.blocks) {
-    if (block.kind === 'image' && block.fit === 'cover') {
+    if (block.kind === 'illustration' && !block.hidden) {
+      const w = ILLO_WIDTH[block.size]
+      const h = Math.round(w / ILLO_RATIO)
+      const svg = illustrationSvg(block.name, illustrationColors(doc.style, block.backdrop === 'panel'), block.backdrop)
+      blocks.push({ ...block, baked: await rasterizeSvg(svg, w, h) })
+    } else if (block.kind === 'image' && block.fit === 'cover') {
       const image = await cropImage(block.image, block.ratio, 1200)
       blocks.push({ ...block, image, fit: 'natural' })
     } else if (block.kind === 'gallery' && block.fit === 'cover') {

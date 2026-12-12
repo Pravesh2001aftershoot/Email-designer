@@ -1,16 +1,9 @@
 import { uid } from './blocks'
-import type { Brand, EmailDoc, EmailStyle, Template } from './types'
+import { DEFAULT_KIT, type BrandKit } from './brand.config'
+import type { EmailDoc, EmailStyle, Template } from './types'
 
-/** Brand kit: set once on the dashboard, applied to every new email. */
-export interface BrandKit {
-  brand: Brand
-  style: EmailStyle
-}
-
-export const DEFAULT_KIT: BrandKit = {
-  brand: { name: 'Maison Atelier', showLogo: true, logo: null, logoHeight: 28 },
-  style: { theme: 'light', accent: 'ink', fonts: 'editorial', buttonShape: 'square' },
-}
+/** Brand kit: set once on the dashboard, applied to every new email. Defaults live in brand.config.ts. */
+export { DEFAULT_KIT, type BrandKit }
 
 /**
  * Instantiate a template. Template style suggestions apply first, then the

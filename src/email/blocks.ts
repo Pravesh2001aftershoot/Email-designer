@@ -1,3 +1,4 @@
+import { STUDIO } from './brand.config'
 import type {
   Block,
   BlockKind,
@@ -8,6 +9,7 @@ import type {
   GalleryBlock,
   GalleryItem,
   HeaderBlock,
+  IllustrationBlock,
   ImageBlock,
   ImageRef,
   OrderBlock,
@@ -70,6 +72,16 @@ export const image = (img: ImageRef, p: Partial<ImageBlock> = {}): ImageBlock =>
   ratio: 4 / 5,
   caption: '',
   url: '',
+  ...p,
+})
+
+export const illustration = (name: IllustrationBlock['name'], p: Partial<IllustrationBlock> = {}): IllustrationBlock => ({
+  id: uid(),
+  kind: 'illustration',
+  name,
+  size: 'md',
+  align: 'center',
+  backdrop: 'wash',
   ...p,
 })
 
@@ -151,12 +163,8 @@ export const quote = (textValue: string, cite = ''): QuoteBlock => ({ id: uid(),
 export const footer = (p: Partial<FooterBlock> = {}): FooterBlock => ({
   id: uid(),
   kind: 'footer',
-  links: [
-    { label: 'Instagram', value: 'https://instagram.com' },
-    { label: 'Journal', value: 'https://example.com/journal' },
-    { label: 'Help', value: 'https://example.com/help' },
-  ],
-  address: '12 Mercer Street, New York, NY 10013',
+  links: structuredClone(STUDIO.links),
+  address: STUDIO.address,
   note: '',
   unsubscribe: true,
   ...p,
@@ -169,6 +177,8 @@ export function createBlock(kind: BlockKind): Block {
       return header()
     case 'image':
       return image(SAMPLE.lounge)
+    case 'illustration':
+      return illustration('gallery')
     case 'text':
       return text({ heading: 'A new heading', body: 'Write something short and considered.' , size: 'body' })
     case 'button':
@@ -200,6 +210,7 @@ export function createBlock(kind: BlockKind): Block {
 export const BLOCK_LABELS: Record<BlockKind, string> = {
   header: 'Header',
   image: 'Image',
+  illustration: 'Illustration',
   text: 'Text',
   button: 'Button',
   gallery: 'Image row / grid',

@@ -1,8 +1,10 @@
 # Email Designer
 
-A browser-based tool for designing premium, minimal emails. Describe what you are sending, pick from 19 templates (transactional, communication, promotional), make it yours, and export as **PNG**, **PDF** or **HTML**.
+A browser-based tool for designing premium, minimal client emails for photographers using **Aftershoot Galleries**. Describe what you are sending, pick from 19 templates (transactional, communication, promotional), make it yours, and export as **PNG**, **PDF** or **HTML**.
 
-- **Brief-driven browsing.** Type "shipping update for a furniture order" or "48-hour skincare sale". The dashboard detects the purpose and puts the best matches first.
+- **No photos required.** Client galleries are private, so every template leads with a minimal line illustration drawn in your accent colour instead of a photograph. Add an Image block only where sharing a picture is appropriate.
+- **Photographer templates.** Gallery delivered, private gallery access, download ready, gallery expiring, selections received, print order, invoice, session booked, welcome letter, session reminder, sneak peek, review request, anniversary, studio news, mini sessions, print & album sale, gift a session, refer a friend, time for new photos.
+- **Brief-driven browsing.** Type "wedding gallery is ready" or "autumn mini sessions". The dashboard detects the purpose and puts the best matches first.
 - **Brand kit.** Upload your logo once; it previews across every template. Toggle the logo on or off on the dashboard or per email. A light version of the logo for dark emails is created automatically and can be replaced.
 - **Light and dark** for the tool (light / dark / system) and, independently, for every email.
 - **Any aspect ratio.** Images keep their natural ratio by default. Rows are justified (equal height, no crop). Uniform frames are optional, with letterboxing or a focal-point crop at the ratio that crops least.
@@ -39,9 +41,13 @@ Node 18 or newer is required. There is no backend; everything stays in your brow
 
 ### Before a real send
 
-- Uploaded and cropped images are embedded in the HTML as data URIs. Host them (CDN or your ESP's image library) and swap the URLs, since Gmail blocks data-URI images.
+- Illustrations, uploaded and cropped images are embedded in the HTML as data URIs. Host them (CDN or your ESP's image library) and swap the URLs, since Gmail blocks data-URI images.
 - Footer links use `{{unsubscribe_url}}` and `{{preferences_url}}` merge tags; map them to your ESP's syntax.
 - Run the HTML through Litmus or Email on Acid once for your audience's clients.
+
+## Brand kit config
+
+All defaults live in [src/email/brand.config.ts](src/email/brand.config.ts): studio name, accent, typeface, button shape, footer links, address and footer notes. Templates never hard-code brand details. A kit saved in the browser (dashboard → Brand kit) overrides these defaults; clear `ed:brand-kit:v1` in localStorage to see config changes.
 
 ## Docs
 

@@ -11,7 +11,7 @@ import { UiThemeToggle } from './UiThemeToggle'
 import { Icon } from './ui/icons'
 import { Button, Chip, Dialog, Eyebrow, IconButton, Segmented, Switch, Tag } from './ui/primitives'
 
-const SUGGESTIONS = ['Order confirmation', 'Password reset', 'Welcome email', 'Monthly newsletter', 'Event invitation', 'Winter sale 30% off', 'New collection launch', 'Refer a friend']
+const SUGGESTIONS = ['Wedding gallery is ready', 'Private gallery password', 'Download link', 'Gallery expires next week', 'Session reminder', 'Autumn mini sessions', '20% off prints', 'Ask for a review']
 
 const purposeLabel = (p: Purpose) => PURPOSES.find((x) => x.id === p)!.label
 
@@ -96,7 +96,7 @@ export function Dashboard({
       </header>
 
       <section className="hero">
-        <Eyebrow>Premium email templates</Eyebrow>
+        <Eyebrow>Client emails for photographers</Eyebrow>
         <h1 className="hero__title">What are you sending?</h1>
         <p className="hero__sub">Describe the email and we will surface the right layouts — transactional, communication or promotional.</p>
         <div className="brief">
@@ -105,7 +105,7 @@ export function Dashboard({
             className="brief__input"
             value={brief}
             onChange={(e) => setBrief(e.target.value)}
-            placeholder="e.g. Shipping update for a furniture order, or a 48-hour sale on skincare"
+            placeholder="e.g. Wedding gallery is ready, or autumn mini sessions in the park"
             aria-label="Describe your email"
           />
           {brief && (
@@ -122,7 +122,7 @@ export function Dashboard({
                 {matches.size > 0 && <> · {matches.size} best {matches.size === 1 ? 'match' : 'matches'} first</>}
               </>
             ) : (
-              'No clear match — showing everything. Try words like “receipt”, “newsletter” or “sale”.'
+              'No clear match — showing everything. Try words like “gallery”, “reminder” or “prints”.'
             )}
           </p>
         ) : (

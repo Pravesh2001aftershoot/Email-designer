@@ -1,11 +1,11 @@
 import { toJpeg, toPng } from 'html-to-image'
-import { bakeCrops } from '../email/images'
+import { bakeForExport } from '../email/images'
 import { mobileRules, renderEmail } from '../email/render'
 import { palettes } from '../email/tokens'
 import type { EmailDoc } from '../email/types'
 
 /**
- * Export pipeline: doc → bakeCrops (real cropped pixels) → renderEmail →
+ * Export pipeline: doc → bakeForExport (cropped pixels, illustrations as PNG) → renderEmail →
  *   HTML: download the document as-is
  *   PNG:  mount the email off-screen at a fixed width and rasterise it
  *   PDF:  PNG placed into a jsPDF document (one long page, or A4 pages)
@@ -32,7 +32,7 @@ export function downloadBlob(blob: Blob, filename: string) {
 }
 
 export async function buildHtml(doc: EmailDoc) {
-  const baked = await bakeCrops(doc)
+  const baked = await bakeForExport(doc)
   return renderEmail(baked, { mode: 'export' })
 }
 

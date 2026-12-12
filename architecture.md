@@ -21,7 +21,7 @@ Template ──createDoc()──▶ EmailDoc ──renderEmail()──▶ HTML s
    (catalogue)          (blocks + style      │
                          + brand)            ├─▶ Editor preview (iframe, mode: 'preview')
                                              ├─▶ Dashboard thumbnails (scaled iframe)
-                                             └─▶ Exports (bakeCrops → mode: 'export')
+                                             └─▶ Exports (bakeForExport → mode: 'export')
                                                     ├─ HTML: download / copy
                                                     ├─ PNG:  mount off-screen → html-to-image
                                                     └─ PDF:  PNG/JPEG → jsPDF
@@ -36,8 +36,10 @@ src/
   email/                 ← framework-free core (no React)
     types.ts             EmailDoc, Block union, Brand, EmailStyle, Template
     tokens.ts            Email palettes (light/dark), accents, font pairs, layout constants
+    brand.config.ts      Brand kit defaults and studio footer details (the file to maintain)
     blocks.ts            Block factories, sample photography, "Add block" defaults
-    templates.ts         19 templates across transactional / communication / promotional
+    illustrations.ts     16 line illustrations as SVG, drawn in the email's palette + accent
+    templates.ts         19 photographer → client templates across transactional / communication / promotional
     doc.ts               createDoc(): template + brand kit + overrides → EmailDoc
     intent.ts            Free-text brief → purpose + ranked templates
     images.ts            Ratio maths, justified rows, least-crop ratio, crop/invert via canvas
@@ -62,7 +64,7 @@ src/
 ## Data model
 
 - **`EmailDoc`**: `subject`, `preheader`, `style` (theme, accent, fonts, buttonShape), `brand` (name, showLogo, logo, logoDark, logoHeight) and an ordered `blocks[]`.
-- **Blocks** (13 kinds): header, image, text, button, gallery, split, divider, spacer, details, order, code (OTP or coupon), quote, footer. Each kind has a factory in `blocks.ts`, a render function in `render.ts` and a form in `BlockFields.tsx`. To add a new kind, touch those three places plus the union in `types.ts`.
+- **Blocks** (14 kinds): header, image, illustration, text, button, gallery, split, divider, spacer, details, order, code (OTP or coupon), quote, footer. Each kind has a factory in `blocks.ts`, a render function in `render.ts` and a form in `BlockFields.tsx`. To add a new kind, touch those three places plus the union in `types.ts`.
 - **Templates** are functions returning fresh blocks, so ids are always unique. A template may suggest a theme, accent or font. `createDoc` applies those suggestions only while the user's brand kit is still on defaults, so a custom kit always wins.
 
 ### How each choice is applied
@@ -95,8 +97,17 @@ All logic is in `images.ts` and the gallery/image renderers.
 - The fit panel shows the worst-case crop percentage, and warns above 30%.
 - **Short last rows** (for example 2 images in a 3-per-row grid) reuse the previous row's height so items don't blow up.
 - **Mobile:** columns stack and every image takes the full width at its own ratio, so there is still no crop.
-- **Crop is baked for export.** The preview uses CSS `object-fit`. Before any export, `bakeCrops()` draws each cropped image to a canvas and replaces it with real pixels, because Outlook and Gmail don't reliably support `object-fit`.
+- **Crop is baked for export.** The preview uses CSS `object-fit`. Before any export, `bakeForExport()` draws each cropped image to a canvas and replaces it with real pixels, because Outlook and Gmail don't reliably support `object-fit`.
 - **Uploads** are read as data URIs and downscaled to 1600px wide (logos to 800px) to keep drafts small.
+
+## Illustrations
+
+Client galleries are private, so templates do not rely on photographs. `illustrations.ts` draws 16 minimal line illustrations (gallery, lock, download, hourglass, heart, print, album, receipt, check, calendar, camera, aperture, envelope, star, sun, gift) on one 160×120 canvas with one stroke weight.
+
+- **Colours** are resolved per email: lines in the text colour, paper fills in the surface colour, one accent detail, and an optional wash (the accent at 10%, or 16% in dark emails). Changing the accent or theme redraws every illustration.
+- **Backdrop:** `none`, `wash` (soft tinted circle) or `panel` (full-width `surfaceAlt` panel, like a gallery cover without the photo).
+- **Preview** uses an SVG data URI. **Export** rasterises to PNG in `bakeForExport`, because Gmail and Outlook do not render SVG. The PNG is a data URI like uploads, so host it before a real send.
+- Illustrations are decorative and rendered with `alt=""`.
 
 ## Email HTML
 
@@ -113,7 +124,7 @@ All logic is in `images.ts` and the gallery/image renderers.
 
 ## Export pipeline (`exporters.ts`)
 
-1. `bakeCrops(doc)` turns cropped images into real pixels.
+1. `bakeForExport(doc)` turns cropped images into real pixels and rasterises every illustration to a 3× PNG.
 2. `renderEmail(baked, { mode: 'export' })` produces the final HTML.
 3. Then, by format:
    - **HTML:** downloaded as `<name>.html` or copied to the clipboard. The dialog counts inline `data:` images (uploads and crops), which need hosting on a CDN before a real send.
