@@ -342,8 +342,6 @@ export function Editor({
       </header>
 
       <div className="editor__body">
-        {!isNarrow && <aside className="panel">{panelBody}</aside>}
-
         <main className={`preview preview--${isNarrow ? 'fluid' : device}`} onClick={(e) => e.target === e.currentTarget && setSelected(null)}>
           <div className="preview__inbox" style={{ width: previewWidth }}>
             <div className="inbox-line">
@@ -356,6 +354,8 @@ export function Editor({
             <EmailFrame html={html} width={previewWidth ?? Math.min(window.innerWidth, 664)} onSelect={selectFromPreview} title="Email preview" />
           </div>
         </main>
+
+        {!isNarrow && <aside className="panel">{panelBody}</aside>}
       </div>
 
       {isNarrow && (
