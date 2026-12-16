@@ -7,10 +7,18 @@ import type { Purpose, Template } from './types'
  * Deterministic keyword scoring: fast, offline and explainable.
  */
 
+/**
+ * Key order breaks ties: the first purpose with the top score wins, so the
+ * narrower categories (automation, campaign) sit before the broad ones they
+ * overlap with ("gallery expires" is an automation, not a delivery;
+ * "Black Friday sale" is a campaign, not a generic promotion).
+ */
 const PURPOSE_WORDS: Record<Purpose, string[]> = {
-  transactional: ['gallery', 'delivered', 'delivery', 'ready', 'download', 'password', 'private', 'pin', 'access', 'expiring', 'expire', 'expires', 'archive', 'proofing', 'favourites', 'favorites', 'selections', 'order', 'purchase', 'purchased', 'digital', 'invoice', 'payment', 'balance', 'retainer', 'receipt', 'booking', 'booked', 'confirm', 'confirmation', 'contract'],
+  automation: ['automation', 'automated', 'automatic', 'trigger', 'expiring', 'expire', 'expires', 'expiry', 'archive', 'closes', 'last day', 'gallery live', 'is live', 'goes live', 'published', 'early bird', 'early', 'sale is live', 'sale starts', 'sale ends', 'ends soon', 'ending', 'last chance', 'cart', 'abandoned', 'left in'],
+  transactional: ['gallery', 'delivered', 'delivery', 'ready', 'download', 'password', 'private', 'pin', 'access', 'proofing', 'favourites', 'favorites', 'selections', 'order', 'purchase', 'purchased', 'digital', 'invoice', 'payment', 'balance', 'retainer', 'receipt', 'booking', 'booked', 'confirm', 'confirmation', 'contract'],
   communication: ['welcome', 'reminder', 'prepare', 'what to wear', 'sneak peek', 'preview', 'first look', 'review', 'testimonial', 'feedback', 'thank', 'thanks', 'anniversary', 'news', 'announcement', 'newsletter', 'update', 'dates', 'availability'],
-  promotional: ['sale', 'discount', 'off', 'offer', 'promo', 'coupon', 'code', 'mini', 'minis', 'mini session', 'gift', 'gift card', 'voucher', 'holiday', 'christmas', 'black friday', 'referral', 'refer', 'rebook', 'win back', 'come back', '%'],
+  campaign: ['campaign', 'black friday', 'cyber monday', 'festive', 'holiday', 'holidays', 'christmas', 'thanksgiving', 'new year', 'easter', 'diwali', 'valentine', 'mother', 'mothers day', 'mum', 'mom', 'father', 'fathers day', 'dad', 'order by', 'deadline', 'seasonal sale'],
+  promotional: ['sale', 'discount', 'off', 'offer', 'promo', 'coupon', 'code', 'mini', 'minis', 'mini session', 'gift', 'gift card', 'voucher', 'referral', 'refer', 'rebook', 'win back', 'come back', '%'],
 }
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9%\s-]/g, ' ')

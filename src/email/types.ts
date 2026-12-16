@@ -7,7 +7,7 @@
  * this one structure by `renderEmail()` so they can never drift apart.
  */
 
-export type Purpose = 'transactional' | 'communication' | 'promotional'
+export type Purpose = 'transactional' | 'automation' | 'communication' | 'promotional' | 'campaign'
 export type EmailTheme = 'light' | 'dark'
 export type Align = 'left' | 'center'
 
@@ -79,6 +79,8 @@ export type IllustrationId =
   | 'gift-card'
   | 'referral'
   | 'rebook'
+  | 'black-friday'
+  | 'cart-reminder'
 
 /**
  * What sits behind an illustration.
@@ -202,6 +204,35 @@ export interface CodeBlock extends BlockBase {
   note: string
 }
 
+/**
+ * A discount. Some offers need a coupon code and some are applied
+ * automatically; some run between fixed dates, some for a set time after the
+ * email arrives (automations), and some never expire.
+ */
+export type OfferRedeem = 'code' | 'automatic'
+export type OfferValidity = 'none' | 'dates' | 'duration'
+
+export interface OfferBlock extends BlockBase {
+  kind: 'offer'
+  /** Small label above the value, e.g. "Black Friday". */
+  label: string
+  /** The headline, e.g. "25% off". */
+  value: string
+  /** What it applies to, e.g. "Prints, albums and wall art". */
+  appliesTo: string
+  redeem: OfferRedeem
+  code: string
+  validity: OfferValidity
+  /** ISO dates (YYYY-MM-DD); either may be empty. Used when validity is 'dates'. */
+  startsOn: string
+  endsOn: string
+  /** Used when validity is 'duration'. */
+  duration: number
+  durationUnit: 'hours' | 'days'
+  /** Fine print, e.g. "One use per client. Not valid on sessions." */
+  terms: string
+}
+
 export interface QuoteBlock extends BlockBase {
   kind: 'quote'
   text: string
@@ -229,6 +260,7 @@ export type Block =
   | DetailsBlock
   | OrderBlock
   | CodeBlock
+  | OfferBlock
   | QuoteBlock
   | FooterBlock
 
@@ -256,6 +288,8 @@ export interface EmailDoc {
   templateId: string
   name: string
   purpose: Purpose
+  /** Automations and campaigns: when the email is sent. For reference only; not rendered. */
+  trigger?: string
   subject: string
   preheader: string
   style: EmailStyle
@@ -269,6 +303,8 @@ export interface Template {
   name: string
   purpose: Purpose
   description: string
+  /** Automations and campaigns: when the email is sent, e.g. "3 days before the gallery expires". */
+  trigger?: string
   /** Words used to match a free-text brief to this template. */
   tags: string[]
   subject: string

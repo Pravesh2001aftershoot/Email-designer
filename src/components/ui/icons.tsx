@@ -144,6 +144,12 @@ export const Icon = {
       <path d="m8 7-5 5 5 5M16 7l5 5-5 5" />
     </svg>
   ),
+  Clock: (p: P) => (
+    <svg {...base(p)}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3 2" />
+    </svg>
+  ),
   Edit: (p: P) => (
     <svg {...base(p)}>
       <path d="M4 20h4L19 9l-4-4L4 16v4Z" />

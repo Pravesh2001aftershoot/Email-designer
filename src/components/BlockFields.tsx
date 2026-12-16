@@ -1,7 +1,8 @@
 import { SAMPLE, item as makeItem } from '../email/blocks'
 import { ILLUSTRATIONS, illustrationColors, illustrationSvg, svgDataUri } from '../email/illustrations'
 import { COMMON_RATIOS, cropLoss, leastCropRatio, ratioLabel, ratioOf } from '../email/images'
-import type { Align, Block, EmailStyle, GalleryBlock, IllustrationBlock, ImageFit, ImageRef, OrderItem, PackagePart, Row } from '../email/types'
+import { datesInverted, validityText } from '../email/offer'
+import type { Align, Block, EmailStyle, GalleryBlock, IllustrationBlock, ImageFit, ImageRef, OfferBlock, OrderItem, PackagePart, Row } from '../email/types'
 import { ImageInput } from './ImageInput'
 import { Icon } from './ui/icons'
 import { Button, Field, IconButton, Segmented, Select, Switch, TextInput } from './ui/primitives'
@@ -228,6 +229,9 @@ export function BlockFields({ block, onChange, style }: { block: Block; onChange
         </div>
       )
 
+    case 'offer':
+      return <OfferFields block={block} onChange={onChange} />
+
     case 'quote':
       return (
         <div className="stack-4">
@@ -260,6 +264,115 @@ export function BlockFields({ block, onChange, style }: { block: Block; onChange
         </div>
       )
   }
+}
+
+/**
+ * Discount editor. How it is redeemed (code or automatic) and how long it
+ * lasts (fixed dates, a set time after sending, or no expiry) are separate
+ * choices, so a code with no expiry and a no-code weekend sale both fit.
+ */
+export function OfferFields({ block, onChange }: { block: OfferBlock; onChange: (b: Block) => void }) {
+  const set = (p: Partial<OfferBlock>) => onChange({ ...block, ...p })
+  const summary = validityText(block)
+  return (
+    <div className="stack-4">
+      <div className="grid-2">
+        <Field label="Discount">
+          <TextInput value={block.value} onChange={(value) => set({ value })} placeholder="e.g. 25% off" />
+        </Field>
+        <Field label="Label">
+          <TextInput value={block.label} onChange={(label) => set({ label })} placeholder="e.g. Black Friday" />
+        </Field>
+      </div>
+      <Field label="Applies to">
+        <TextInput value={block.appliesTo} onChange={(appliesTo) => set({ appliesTo })} placeholder="e.g. Prints, albums and wall art" />
+      </Field>
+
+      <Field label="How clients redeem it">
+        <Segmented
+          label="How clients redeem it"
+          stretch
+          size="sm"
+          value={block.redeem}
+          onChange={(redeem) => set({ redeem })}
+          options={[
+            { value: 'code', label: 'Coupon code' },
+            { value: 'automatic', label: 'Automatic' },
+          ]}
+        />
+      </Field>
+      {block.redeem === 'code' ? (
+        <Field label="Coupon code" hint={block.code.trim() ? 'Must match the code set up in your store.' : 'Add a code, or switch to Automatic.'}>
+          <TextInput value={block.code} onChange={(code) => set({ code: code.toUpperCase().replace(/\s+/g, '') })} placeholder="e.g. FRIDAY25" />
+        </Field>
+      ) : (
+        <p className="field__hint">No code is shown. The email says the discount is applied automatically at checkout.</p>
+      )}
+
+      <Field label="Valid">
+        <Segmented
+          label="Validity"
+          stretch
+          size="sm"
+          value={block.validity}
+          onChange={(validity) => set({ validity })}
+          options={[
+            { value: 'dates', label: 'Between dates', title: 'A fixed start and end date' },
+            { value: 'duration', label: 'For a set time', title: 'A period after the email is sent; suits automations' },
+            { value: 'none', label: 'No expiry' },
+          ]}
+        />
+      </Field>
+      {block.validity === 'dates' && (
+        <div className="grid-2">
+          <Field label="Starts">
+            <TextInput type="date" value={block.startsOn} onChange={(startsOn) => set({ startsOn })} aria-label="Start date" />
+          </Field>
+          <Field label="Ends">
+            <TextInput type="date" value={block.endsOn} onChange={(endsOn) => set({ endsOn })} aria-label="End date" />
+          </Field>
+        </div>
+      )}
+      {block.validity === 'duration' && (
+        <div className="grid-2">
+          <Field label="Length">
+            <TextInput
+              type="number"
+              value={String(block.duration)}
+              onChange={(v) => set({ duration: Math.max(1, Math.min(999, Math.round(Number(v) || 1))) })}
+              aria-label="Length"
+            />
+          </Field>
+          <Field label="Unit">
+            <Segmented
+              label="Unit"
+              stretch
+              size="sm"
+              value={block.durationUnit}
+              onChange={(durationUnit) => set({ durationUnit })}
+              options={[
+                { value: 'hours', label: 'Hours' },
+                { value: 'days', label: 'Days' },
+              ]}
+            />
+          </Field>
+        </div>
+      )}
+      {block.validity !== 'none' && (
+        <p className={`field__hint${datesInverted(block) ? ' field__hint--warn' : ''}`}>
+          {datesInverted(block)
+            ? 'The end date is before the start date.'
+            : summary
+              ? `Shown as: “${summary}”`
+              : 'Pick at least one date.'}
+        </p>
+      )}
+
+      <Field label="Terms" hint="Optional fine print.">
+        <TextInput multiline rows={2} value={block.terms} onChange={(terms) => set({ terms })} placeholder="e.g. One use per client. Not valid on sessions." />
+      </Field>
+    </div>
+  )
 }
 
 /** Picker grid drawn in the email's own colours, plus size and backdrop. */

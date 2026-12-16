@@ -16,6 +16,7 @@ export function createDoc(t: Template, kit: BrandKit, overrides: Partial<EmailSt
     templateId: t.id,
     name: t.name,
     purpose: t.purpose,
+    trigger: t.trigger,
     subject: t.subject,
     preheader: t.preheader,
     style: { ...kit.style, ...pickTemplateStyle(t, kit), ...overrides },

@@ -533,6 +533,8 @@ code {
 .card__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .card__title { margin: 0; font-size: var(--text-14); font-weight: 600; letter-spacing: -0.01em; }
 .card__desc { margin: 0; font-size: var(--text-13); color: var(--type-2); line-height: 1.45; }
+.card__trigger { display: flex; align-items: center; gap: 5px; margin: 2px 0 0; font-size: var(--text-12); color: var(--type-3); line-height: 1.4; }
+.card__trigger svg { flex: none; }
 
 .thumb { position: relative; width: 100%; aspect-ratio: 1 / 1.35; overflow: hidden; pointer-events: none; }
 .thumb iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: transparent; }

@@ -11,9 +11,10 @@ import { UiThemeToggle } from './UiThemeToggle'
 import { Icon } from './ui/icons'
 import { Button, Chip, Dialog, Eyebrow, IconButton, Segmented, Switch, Tag } from './ui/primitives'
 
-const SUGGESTIONS = ['Wedding gallery is ready', 'Private gallery password', 'Download link', 'Gallery expires next week', 'Session reminder', 'Autumn mini sessions', '20% off prints', 'Ask for a review']
+const SUGGESTIONS = ['Wedding gallery is ready', 'Gallery expires next week', 'Early bird discount', 'Sale is live', 'Black Friday sale', "Mother's Day", 'Autumn mini sessions', 'Ask for a review']
 
-const purposeLabel = (p: Purpose) => PURPOSES.find((x) => x.id === p)!.label
+const purposeOf = (p: Purpose) => PURPOSES.find((x) => x.id === p) ?? PURPOSES[0]
+const purposeLabel = (p: Purpose) => purposeOf(p).label
 
 function timeAgo(t: number) {
   const s = Math.round((Date.now() - t) / 1000)
@@ -98,7 +99,7 @@ export function Dashboard({
       <section className="hero">
         <Eyebrow>Client emails for photographers</Eyebrow>
         <h1 className="hero__title">What are you sending?</h1>
-        <p className="hero__sub">Describe the email and we will surface the right layouts — transactional, communication or promotional.</p>
+        <p className="hero__sub">Describe the email and we will surface the right layouts — transactional, automations, communication, promotional or seasonal campaigns.</p>
         <div className="brief">
           <Icon.Sparkle size={18} />
           <input
@@ -118,7 +119,7 @@ export function Dashboard({
           <p className="hero__detected" role="status">
             {detected ? (
               <>
-                Looks like a <strong>{purposeLabel(detected).toLowerCase()}</strong> email
+                Looks like <strong>{purposeOf(detected).phrase}</strong>
                 {matches.size > 0 && <> · {matches.size} best {matches.size === 1 ? 'match' : 'matches'} first</>}
               </>
             ) : (
@@ -206,6 +207,11 @@ export function Dashboard({
                   {matches.has(t.id) ? <Tag tone="dark">Best match</Tag> : <Tag tone="muted">{purposeLabel(t.purpose)}</Tag>}
                 </div>
                 <p className="card__desc">{t.description}</p>
+                {t.trigger && (
+                  <p className="card__trigger">
+                    <Icon.Clock size={12} /> {t.purpose === 'campaign' ? 'Send' : 'Sends'}: {t.trigger}
+                  </p>
+                )}
               </div>
             </article>
           ))}

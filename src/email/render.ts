@@ -1,5 +1,6 @@
 import { ILLO_RATIO, ILLO_WIDTH, illustrationColors, illustrationSvg, svgDataUri } from './illustrations'
 import { containSize, justifyRow, objectPosition, ratioOf } from './images'
+import { validityText } from './offer'
 import { accentById, buttonRadius, fontPairById, layout, palettes } from './tokens'
 import type {
   Block,
@@ -14,6 +15,7 @@ import type {
   IllustrationBlock,
   ImageBlock,
   ImageRef,
+  OfferBlock,
   OrderBlock,
   OrderItem,
   QuoteBlock,
@@ -433,6 +435,43 @@ function code(ctx: Ctx, b: CodeBlock) {
   return row(ctx, b, inner, [0, 36])
 }
 
+/**
+ * A discount card: value, what it applies to, then either a code to copy or
+ * a line saying none is needed, then validity and fine print.
+ */
+function offer(ctx: Ctx, b: OfferBlock) {
+  const body = `font-family:${ctx.font.body}`
+  const parts: string[] = []
+  if (b.label)
+    parts.push(
+      `<div style="${body};font-size:11px;line-height:16px;letter-spacing:0.18em;text-transform:uppercase;color:${ctx.pal.subtle};padding-bottom:12px">${inline(b.label, ctx)}</div>`,
+    )
+  if (b.value)
+    parts.push(
+      `<div class="h-title" style="font-family:${ctx.font.heading};font-size:${Math.round(36 * ctx.font.headingScale)}px;line-height:1.1;font-weight:${ctx.font.headingWeight};letter-spacing:-0.01em;color:${ctx.accent.fill}">${inline(b.value, ctx)}</div>`,
+    )
+  if (b.appliesTo)
+    parts.push(`<div style="${body};font-size:14px;line-height:21px;color:${ctx.pal.muted};padding-top:8px">${inline(b.appliesTo, ctx)}</div>`)
+
+  if (b.redeem === 'code' && b.code.trim()) {
+    parts.push(
+      `<div style="${body};font-size:12px;line-height:18px;color:${ctx.pal.subtle};padding-top:22px;padding-bottom:10px">Use this code at checkout</div>` +
+        `<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto"><tr><td align="center" style="padding:12px 22px;border:1px dashed ${ctx.pal.subtle};border-radius:${Math.min(ctx.radius, 8)}px;${body};font-size:20px;line-height:24px;font-weight:600;letter-spacing:0.2em;color:${ctx.pal.text}"><span style="padding-left:0.2em">${esc(b.code.trim())}</span></td></tr></table>`,
+    )
+  } else if (b.redeem === 'automatic') {
+    parts.push(
+      `<div style="${body};font-size:13px;line-height:20px;color:${ctx.pal.text};padding-top:20px">No code needed &middot; applied automatically at checkout</div>`,
+    )
+  }
+
+  const valid = validityText(b)
+  if (valid) parts.push(`<div style="${body};font-size:13px;line-height:20px;font-weight:500;color:${ctx.pal.text};padding-top:18px">${esc(valid)}</div>`)
+  if (b.terms) parts.push(`<div style="${body};font-size:12px;line-height:18px;color:${ctx.pal.subtle};padding-top:${valid ? 4 : 18}px">${inline(b.terms, ctx)}</div>`)
+
+  const inner = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" style="padding:32px 24px;text-align:center;border:1px solid ${ctx.pal.border};border-radius:${Math.min(ctx.radius, 12)}px">${parts.join('')}</td></tr></table>`
+  return row(ctx, b, inner, [0, 36])
+}
+
 function quote(ctx: Ctx, b: QuoteBlock) {
   const inner = `<div style="text-align:center"><div style="font-family:${ctx.font.heading};font-size:${Math.round(24 * ctx.font.headingScale)}px;line-height:1.4;font-style:italic;font-weight:${Math.min(ctx.font.headingWeight, 500)};color:${ctx.pal.text}">&ldquo;${inline(b.text, ctx)}&rdquo;</div>${
     b.cite
@@ -486,6 +525,8 @@ function renderBlock(ctx: Ctx, b: Block): string {
       return order(ctx, b)
     case 'code':
       return code(ctx, b)
+    case 'offer':
+      return offer(ctx, b)
     case 'quote':
       return quote(ctx, b)
     case 'footer':

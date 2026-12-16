@@ -2,17 +2,23 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BLOCK_LABELS, cloneBlock, createBlock } from '../email/blocks'
 import { ILLUSTRATIONS, resolveIllustration } from '../email/illustrations'
 import { renderEmail } from '../email/render'
-import type { Block, BlockKind, EmailDoc } from '../email/types'
+import { validityText } from '../email/offer'
+import type { Block, BlockKind, EmailDoc, OfferBlock, Purpose } from '../email/types'
 import { useMediaQuery, type UiThemePref } from '../hooks/store'
-import { BlockFields } from './BlockFields'
+import { BlockFields, OfferFields } from './BlockFields'
 import { BrandFields, StyleFields } from './BrandStyleFields'
 import { EmailFrame } from './EmailFrame'
 import { ExportDialog } from './ExportDialog'
 import { UiThemeToggle } from './UiThemeToggle'
 import { Icon } from './ui/icons'
-import { Button, Dialog, Eyebrow, Field, IconButton, Segmented, Tabs, TextInput } from './ui/primitives'
+import { Button, Dialog, Eyebrow, Field, IconButton, Segmented, Switch, Tabs, TextInput } from './ui/primitives'
 
 type Panel = 'content' | 'brand' | 'style'
+
+/** Emails that may or may not carry a discount get a Discount section in the Content tab. */
+const OFFER_PURPOSES: Purpose[] = ['automation', 'campaign', 'promotional']
+/** Emails sent on a trigger or a schedule get a "Sends when" note. */
+const TRIGGER_PURPOSES: Purpose[] = ['automation', 'campaign']
 
 /** Undo/redo over the whole doc. Rapid edits (typing) coalesce into one step. */
 function useHistory(initial: EmailDoc) {
@@ -74,6 +80,8 @@ function summary(b: Block): string {
       return `${b.items.length} items`
     case 'code':
       return b.code
+    case 'offer':
+      return [b.value, b.redeem === 'code' ? b.code : 'No code', validityText(b)].filter(Boolean).join(' · ')
     case 'quote':
       return b.text
     case 'footer':
@@ -161,6 +169,23 @@ export function Editor({
 
   const header = doc.blocks.find((b) => b.kind === 'header')
 
+  // Discount: the first offer block. Switching it off hides the block so its settings come back when switched on.
+  const offerBlock = doc.blocks.find((b): b is OfferBlock => b.kind === 'offer')
+  const offerOn = !!offerBlock && !offerBlock.hidden
+  const showOffer = OFFER_PURPOSES.includes(doc.purpose) || !!offerBlock
+  const setOfferOn = (on: boolean) => {
+    if (offerBlock) return updateBlock({ ...offerBlock, hidden: !on })
+    if (!on) return
+    const block = createBlock('offer')
+    setBlocks((all) => {
+      // Above the main button, so the offer is read before the call to action.
+      let at = all.findIndex((b) => b.kind === 'button' && !b.hidden)
+      if (at < 0) at = all.findIndex((b) => b.kind === 'footer')
+      const idx = at < 0 ? all.length : at
+      return [...all.slice(0, idx), block, ...all.slice(idx)]
+    })
+  }
+
   const panelBody = (
     <>
       <div className="panel__tabs">
@@ -185,7 +210,34 @@ export function Editor({
               <Field label="Preview text" hint="Shown after the subject in most inboxes.">
                 <TextInput value={doc.preheader} onChange={(preheader) => update({ preheader })} />
               </Field>
+              {(TRIGGER_PURPOSES.includes(doc.purpose) || doc.trigger) && (
+                <Field label="Sends when" hint="A note for whoever sets up the send. Not shown in the email.">
+                  <TextInput
+                    value={doc.trigger ?? ''}
+                    onChange={(trigger) => update({ trigger })}
+                    placeholder={doc.purpose === 'campaign' ? 'e.g. Friday 27 November, 8:00 am' : 'e.g. 3 days before the gallery expires'}
+                  />
+                </Field>
+              )}
             </section>
+
+            {showOffer && (
+              <section className="stack-3">
+                <Eyebrow>Discount</Eyebrow>
+                <Switch
+                  checked={offerOn}
+                  onChange={setOfferOn}
+                  label="Include a discount"
+                  hint={offerOn ? 'With a coupon code or applied automatically, for a set time or open-ended.' : 'Off: the email carries no offer.'}
+                />
+                {offerOn && offerBlock && <OfferFields block={offerBlock} onChange={updateBlock} />}
+                {offerBlock && (
+                  <p className="field__hint">
+                    {offerOn ? 'Mention the discount in the subject and headline too.' : 'Settings are kept. Check the subject and headline no longer mention a discount.'}
+                  </p>
+                )}
+              </section>
+            )}
 
             <section className="stack-3">
               <div className="row-between">

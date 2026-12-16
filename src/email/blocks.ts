@@ -12,6 +12,7 @@ import type {
   IllustrationBlock,
   ImageBlock,
   ImageRef,
+  OfferBlock,
   OrderBlock,
   QuoteBlock,
   SpacerBlock,
@@ -158,6 +159,23 @@ export const code = (p: Partial<CodeBlock> = {}): CodeBlock => ({
   ...p,
 })
 
+export const offer = (p: Partial<OfferBlock> = {}): OfferBlock => ({
+  id: uid(),
+  kind: 'offer',
+  label: '',
+  value: '20% off',
+  appliesTo: '',
+  redeem: 'code',
+  code: 'SAVE20',
+  validity: 'none',
+  startsOn: '',
+  endsOn: '',
+  duration: 7,
+  durationUnit: 'days',
+  terms: '',
+  ...p,
+})
+
 export const quote = (textValue: string, cite = ''): QuoteBlock => ({ id: uid(), kind: 'quote', text: textValue, cite })
 
 export const footer = (p: Partial<FooterBlock> = {}): FooterBlock => ({
@@ -200,6 +218,8 @@ export function createBlock(kind: BlockKind): Block {
       })
     case 'code':
       return code({ label: 'Your code', code: '482 913' })
+    case 'offer':
+      return offer({ appliesTo: 'Prints, albums and wall art', validity: 'duration' })
     case 'quote':
       return quote('A line worth repeating.', 'Name')
     case 'footer':
@@ -219,7 +239,8 @@ export const BLOCK_LABELS: Record<BlockKind, string> = {
   spacer: 'Spacer',
   details: 'Details list',
   order: 'Order summary',
-  code: 'Code / coupon',
+  code: 'Code / passcode',
+  offer: 'Discount offer',
   quote: 'Quote',
   footer: 'Footer',
 }
