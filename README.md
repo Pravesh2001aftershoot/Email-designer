@@ -20,7 +20,7 @@ npm run build      # type-check + production build into dist/
 npm run preview    # serve the production build
 ```
 
-Node 18 or newer is required. There is no backend; everything stays in your browser (`localStorage`).
+Node 18 or newer is required. Without a Supabase project everything stays in your browser (`localStorage`). To let people sign in and keep their work in an account, see [Accounts](#accounts-supabase).
 
 ## Using it
 
@@ -44,6 +44,27 @@ Node 18 or newer is required. There is no backend; everything stays in your brow
 - Illustrations, uploaded and cropped images are embedded in the HTML as data URIs. Host them (CDN or your ESP's image library) and swap the URLs, since Gmail blocks data-URI images.
 - Footer links use `{{unsubscribe_url}}` and `{{preferences_url}}` merge tags; map them to your ESP's syntax.
 - Run the HTML through Litmus or Email on Acid once for your audience's clients.
+
+## Accounts (Supabase)
+
+Signing in is optional. Signed out, the app works as before and saves to the browser. Signed in, drafts, **My templates**, the brand kit and uploaded images are saved to the person's account and follow them to any computer. The first time someone signs in on a browser, what that browser had saved is copied to their account.
+
+Sign-in is by emailed link (no passwords). Any email address can sign in; a new one gets an account on first use.
+
+**Set up a project once:**
+
+1. Create a project at [supabase.com](https://supabase.com).
+2. In **SQL Editor**, run [supabase/migrations/20261216000000_accounts.sql](supabase/migrations/20261216000000_accounts.sql). It creates the `emails`, `saved_templates` and `brand_kits` tables with row level security (each user sees only their own rows) and a public `email-images` storage bucket where each user can only add files to their own folder.
+3. In **Authentication → URL Configuration**, set the Site URL to where the app runs and add it under Redirect URLs (for local work: `http://localhost:5173`). Sign-in links send people back there.
+4. Copy `.env.example` to `.env.local` and fill in the project URL and anon (publishable) key from **Project Settings → API**. Restart `npm run dev`.
+
+The anon key is safe to ship in the browser; row level security is what keeps data private. Never put the `service_role` key in this app.
+
+Supabase's built-in email sender is rate-limited and meant for testing. Before real users sign in, add your own SMTP server under **Authentication → Emails**.
+
+**Templates:** in the editor, **Save as template** stores the current email (blocks, style, brand, subject) under **My templates** on the dashboard. Saving again updates it, or choose **Save as new**. Opening one starts a new email as a copy, so the template itself never changes.
+
+**Images:** when signed in, uploaded images and logos are stored in the `email-images` bucket and the email uses their public URLs, which is also what a real send needs.
 
 ## Brand kit config
 

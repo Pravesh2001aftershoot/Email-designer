@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import type { User } from '@supabase/supabase-js'
+import { useEffect, useState } from 'react'
 import { DEFAULT_KIT, type BrandKit } from '../email/doc'
-import type { EmailDoc } from '../email/types'
+import type { EmailDoc, SavedTemplate } from '../email/types'
+import { useSyncedList, useSyncedValue } from './cloud'
 
 /** Small localStorage-backed state. Quota errors (big uploads) are reported, not thrown. */
 export function usePersistentState<T>(key: string, initial: T) {
@@ -45,22 +47,21 @@ export function useUiTheme() {
   return [pref, setPref] as const
 }
 
-export function useBrandKit() {
-  return usePersistentState<BrandKit>('ed:brand-kit:v1', DEFAULT_KIT)
+/** Brand kit: in this browser when signed out, in the account when signed in. */
+export function useBrandKit(user: User | null) {
+  const { value, set, flush, error } = useSyncedValue<BrandKit>('ed:brand-kit:v1', DEFAULT_KIT, user)
+  return { kit: value, setKit: set, flush, error }
 }
 
-export function useDrafts() {
-  const [drafts, setDrafts, error] = usePersistentState<EmailDoc[]>('ed:drafts:v1', [])
-  const upsert = useCallback(
-    (doc: EmailDoc) =>
-      setDrafts((all) => {
-        const next = all.filter((d) => d.id !== doc.id)
-        return [{ ...doc, updatedAt: Date.now() }, ...next].slice(0, 30)
-      }),
-    [setDrafts],
-  )
-  const remove = useCallback((id: string) => setDrafts((all) => all.filter((d) => d.id !== id)), [setDrafts])
-  return { drafts, upsert, remove, error }
+export function useDrafts(user: User | null) {
+  const { items, upsert, remove, flush, loading, error } = useSyncedList<EmailDoc>('emails', 'ed:drafts:v1', user, 30)
+  return { drafts: items, upsert, remove, flush, loading, error }
+}
+
+/** "My templates": emails saved to start new ones from. */
+export function useSavedTemplates(user: User | null) {
+  const { items, upsert, remove, flush, loading, error } = useSyncedList<SavedTemplate>('saved_templates', 'ed:saved-templates:v1', user, 100)
+  return { saved: items, save: upsert, remove, flush, loading, error }
 }
 
 export function useMediaQuery(q: string) {

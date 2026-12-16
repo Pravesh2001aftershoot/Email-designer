@@ -323,3 +323,13 @@ export interface Template {
   style?: Partial<EmailStyle>
   blocks: () => Block[]
 }
+
+/** An email the user saved to start new ones from ("My templates"). */
+export interface SavedTemplate {
+  id: string
+  name: string
+  description: string
+  /** The email as it was saved: blocks, style, brand, subject. */
+  doc: EmailDoc
+  updatedAt: number
+}

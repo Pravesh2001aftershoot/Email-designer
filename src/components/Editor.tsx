@@ -97,12 +97,15 @@ function summary(b: Block): string {
 export function Editor({
   initial,
   onSave,
+  onSaveTemplate,
   onBack,
   uiTheme,
   setUiTheme,
 }: {
   initial: EmailDoc
   onSave: (d: EmailDoc) => void
+  /** Saves the email as a reusable template; pass the returned id back to update it. */
+  onSaveTemplate: (d: EmailDoc, name: string, description: string, id?: string) => string
   onBack: () => void
   uiTheme: UiThemePref
   setUiTheme: (t: UiThemePref) => void
@@ -113,6 +116,9 @@ export function Editor({
   const [selected, setSelected] = useState<string | null>(null)
   const [exportOpen, setExportOpen] = useState(false)
   const [addOpen, setAddOpen] = useState(false)
+  const [saveOpen, setSaveOpen] = useState(false)
+  const [savedAs, setSavedAs] = useState<{ id: string; name: string; description: string } | null>(null)
+  const [justSaved, setJustSaved] = useState(false)
   const [sheetOpen, setSheetOpen] = useState(false)
   const isNarrow = useMediaQuery('(max-width: 900px)')
   const listRef = useRef<HTMLDivElement>(null)
@@ -406,6 +412,10 @@ export function Editor({
             </IconButton>
           </span>
           <UiThemeToggle value={uiTheme} onChange={setUiTheme} compact />
+          <Button size="sm" variant="tertiary" onClick={() => setSaveOpen(true)} title="Save this email to start new ones from">
+            {justSaved ? <Icon.Check size={16} /> : <Icon.Copy size={16} />}
+            <span className="hide-xs">{justSaved ? 'Saved' : savedAs ? 'Update template' : 'Save as template'}</span>
+          </Button>
           <Button variant="primary" size="sm" onClick={() => setExportOpen(true)}>
             <Icon.Download size={16} /> <span className="hide-xs">Export</span>
           </Button>
@@ -466,7 +476,78 @@ export function Editor({
         </p>
       </Dialog>
 
+      <SaveTemplateDialog
+        open={saveOpen}
+        onClose={() => setSaveOpen(false)}
+        initialName={savedAs?.name ?? doc.name}
+        initialDescription={savedAs?.description ?? ''}
+        updating={!!savedAs}
+        onSave={(name, description, asNew) => {
+          const id = onSaveTemplate(doc, name, description, asNew ? undefined : savedAs?.id)
+          setSavedAs({ id, name, description })
+          setSaveOpen(false)
+          setJustSaved(true)
+          setTimeout(() => setJustSaved(false), 2000)
+        }}
+      />
+
       <ExportDialog open={exportOpen} onClose={() => setExportOpen(false)} doc={doc} />
     </div>
+  )
+}
+
+/** Name and describe a template. Once saved, saving again updates it unless "Save as new" is chosen. */
+function SaveTemplateDialog({
+  open,
+  onClose,
+  initialName,
+  initialDescription,
+  updating,
+  onSave,
+}: {
+  open: boolean
+  onClose: () => void
+  initialName: string
+  initialDescription: string
+  updating: boolean
+  onSave: (name: string, description: string, asNew: boolean) => void
+}) {
+  const [name, setName] = useState(initialName)
+  const [description, setDescription] = useState(initialDescription)
+  // Start from the current values each time the dialog opens.
+  useEffect(() => {
+    if (!open) return
+    setName(initialName)
+    setDescription(initialDescription)
+  }, [open, initialName, initialDescription])
+  const ok = name.trim().length > 0
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title={updating ? 'Update template' : 'Save as template'}
+      footer={
+        <>
+          {updating && (
+            <Button disabled={!ok} onClick={() => onSave(name.trim(), description.trim(), true)}>
+              Save as new
+            </Button>
+          )}
+          <Button variant="primary" disabled={!ok} onClick={() => onSave(name.trim(), description.trim(), false)}>
+            {updating ? 'Update' : 'Save template'}
+          </Button>
+        </>
+      }
+    >
+      <div className="stack-4">
+        <p className="field__hint">Saves this email, with its blocks, style and brand, under My templates on the dashboard. New emails made from it start as a copy.</p>
+        <Field label="Template name">
+          <TextInput value={name} onChange={setName} placeholder="e.g. Wedding gallery, my version" />
+        </Field>
+        <Field label="Description" hint="Optional. Shown on the dashboard card.">
+          <TextInput multiline rows={2} value={description} onChange={setDescription} placeholder="When to use it" />
+        </Field>
+      </div>
+    </Dialog>
   )
 }
