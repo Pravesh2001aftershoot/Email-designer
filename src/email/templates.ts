@@ -130,7 +130,7 @@ export const templates: Template[] = [
     id: 'print-order',
     name: 'Print order confirmed',
     purpose: 'transactional',
-    description: 'Prints, albums and wall art, with totals and delivery.',
+    description: 'Prints, albums and wall art, with quantities and delivery.',
     tags: ['print', 'prints', 'order', 'album', 'canvas', 'wall art', 'frame', 'store', 'purchase', 'confirmation'],
     subject: 'Your print order is confirmed',
     preheader: 'Order PR-2041: two prints, an album and a wall art package.',
@@ -150,7 +150,7 @@ export const templates: Template[] = [
           {
             image: null,
             title: 'Wall art package',
-            meta: 'Package · 3 items',
+            meta: 'Canvas, framed prints and digital files',
             qty: '',
             price: '$780.00',
             includes: [
@@ -160,6 +160,7 @@ export const templates: Template[] = [
             ],
           },
         ],
+        show: 'quantity',
         totals: [
           { label: 'Subtotal', value: '$1,510.00' },
           { label: 'Shipping', value: 'Complimentary' },
@@ -199,7 +200,7 @@ export const templates: Template[] = [
           {
             image: null,
             title: 'Heirloom package',
-            meta: 'Package · 4 items',
+            meta: 'Files, print release, album and prints',
             qty: '',
             price: '$1,200.00',
             includes: [
@@ -210,6 +211,7 @@ export const templates: Template[] = [
             ],
           },
         ],
+        show: 'quantity',
         totals: [
           { label: 'Subtotal', value: '$1,500.00' },
           { label: 'Tax', value: '$120.00' },
@@ -923,3 +925,18 @@ export const PURPOSES: { id: Purpose; label: string; hint: string; phrase: strin
 ]
 
 export const templateById = (id: string) => templates.find((t) => t.id === id)
+
+/**
+ * An empty email to build from scratch with "Add block". Kept out of
+ * `templates` so it isn't filtered by purpose or matched against a brief.
+ */
+export const blankTemplate: Template = {
+  id: 'blank',
+  name: 'Blank email',
+  purpose: 'communication',
+  description: 'Start empty and add illustrations, text, buttons and a footer yourself.',
+  tags: [],
+  subject: '',
+  preheader: '',
+  blocks: () => [],
+}

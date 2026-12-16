@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { createDoc, type BrandKit } from '../email/doc'
 import { rankTemplates } from '../email/intent'
 import { renderEmail } from '../email/render'
-import { PURPOSES, templates } from '../email/templates'
+import { blankTemplate, PURPOSES, templates } from '../email/templates'
 import type { EmailDoc, EmailTheme, Purpose, Template } from '../email/types'
 import type { UiThemePref } from '../hooks/store'
 import { BrandFields, StyleFields } from './BrandStyleFields'
@@ -193,6 +193,28 @@ export function Dashboard({
         </div>
 
         <div className="grid">
+          <article className="card">
+            <button type="button" className="card__open" onClick={() => onOpenTemplate(blankTemplate, { theme: previewTheme, showLogo })} aria-label="Start a blank email">
+              <div className="thumb thumb--blank" aria-hidden>
+                <span className="thumb--blank__plus">
+                  <Icon.Plus size={22} />
+                </span>
+                <span className="thumb--blank__bar" style={{ width: '46%' }} />
+                <span className="thumb--blank__bar" style={{ width: '70%' }} />
+                <span className="thumb--blank__bar thumb--blank__bar--btn" />
+              </div>
+              <span className="card__cta">
+                <Icon.Plus size={14} /> Start blank
+              </span>
+            </button>
+            <div className="card__body">
+              <div className="card__row">
+                <h3 className="card__title">{blankTemplate.name}</h3>
+                <Tag tone="muted">From scratch</Tag>
+              </div>
+              <p className="card__desc">{blankTemplate.description}</p>
+            </div>
+          </article>
           {visible.map((t) => (
             <article key={t.id} className={`card${matches.has(t.id) ? ' is-match' : ''}`}>
               <button type="button" className="card__open" onClick={() => onOpenTemplate(t, { theme: previewTheme, showLogo })} aria-label={`Customise ${t.name}`}>

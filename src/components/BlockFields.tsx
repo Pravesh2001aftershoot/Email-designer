@@ -3,7 +3,8 @@ import { SAMPLE, item as makeItem } from '../email/blocks'
 import { ILLUSTRATIONS, illustrationColors, illustrationSvg, svgDataUri } from '../email/illustrations'
 import { COMMON_RATIOS, cropLoss, leastCropRatio, ratioLabel, ratioOf } from '../email/images'
 import { datesInverted, validityText } from '../email/offer'
-import type { Align, Block, EmailStyle, GalleryBlock, IllustrationBlock, ImageFit, ImageRef, OfferBlock, OrderItem, PackagePart, Row } from '../email/types'
+import { lineQuantity } from '../email/render'
+import type { Align, Block, EmailStyle, GalleryBlock, IllustrationBlock, ImageFit, ImageRef, OfferBlock, OrderItem, OrderShow, PackagePart, Row } from '../email/types'
 import { ImageInput } from './ImageInput'
 import { keepSelection, LINK_SHORTCUT, LinkableText, useLinks } from './LinkableText'
 import { Icon } from './ui/icons'
@@ -178,9 +179,30 @@ export function BlockFields({ block, onChange, style }: { block: Block; onChange
       return (
         <div className="stack-4">
           <LinkableText label="Title" value={block.title} onChange={(title) => set({ title })} />
-          <OrderItemsEditor items={block.items} onChange={(items) => set({ items })} />
-          <span className="field__label">Totals (last row is emphasised)</span>
-          <RowsEditor rows={block.totals} onChange={(totals) => set({ totals })} labelA="Label" labelB="Amount" />
+          <Field label="Show">
+            <Segmented<OrderShow>
+              label="Show prices or quantities"
+              stretch
+              size="sm"
+              value={block.show ?? 'price'}
+              onChange={(show) => set({ show })}
+              options={[
+                { value: 'price', label: 'Prices and totals', title: 'Each line’s price, then the totals rows' },
+                { value: 'quantity', label: 'Quantities', title: 'How many of each product the client receives, then the total count' },
+              ]}
+            />
+          </Field>
+          <OrderItemsEditor items={block.items} onChange={(items) => set({ items })} byQuantity={block.show === 'quantity'} />
+          {block.show === 'quantity' ? (
+            <p className="field__hint">
+              Shows {block.items.reduce((n, it) => n + lineQuantity(it), 0)} items in total, counted from the quantities above (a package counts its contents). Prices are kept but not shown.
+            </p>
+          ) : (
+            <>
+              <span className="field__label">Totals (last row is emphasised)</span>
+              <RowsEditor rows={block.totals} onChange={(totals) => set({ totals })} labelA="Label" labelB="Amount" />
+            </>
+          )}
         </div>
       )
 
@@ -668,7 +690,7 @@ function PackagePartsEditor({ parts, onChange }: { parts: PackagePart[]; onChang
   )
 }
 
-function OrderItemsEditor({ items, onChange }: { items: OrderItem[]; onChange: (i: OrderItem[]) => void }) {
+function OrderItemsEditor({ items, onChange, byQuantity }: { items: OrderItem[]; onChange: (i: OrderItem[]) => void; byQuantity?: boolean }) {
   const setItem = (i: number, p: Partial<OrderItem>) => onChange(items.map((it, j) => (j === i ? { ...it, ...p } : it)))
   return (
     <div className="stack-3">
@@ -692,9 +714,11 @@ function OrderItemsEditor({ items, onChange }: { items: OrderItem[]; onChange: (
             <Field label="Qty">
               <TextInput value={it.qty} onChange={(qty) => setItem(i, { qty })} />
             </Field>
-            <Field label="Price">
-              <TextInput value={it.price} onChange={(price) => setItem(i, { price })} />
-            </Field>
+            {!byQuantity && (
+              <Field label="Price">
+                <TextInput value={it.price} onChange={(price) => setItem(i, { price })} />
+              </Field>
+            )}
           </div>
           <Switch
             label="Package"

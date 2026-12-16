@@ -188,11 +188,21 @@ export interface OrderItem {
   includes?: PackagePart[]
 }
 
+/**
+ * What the right-hand column of an order summary shows.
+ * - price:    each line's price, then the totals rows (receipts, invoices, carts)
+ * - quantity: how many of each product the client receives, then a total
+ *             item count; prices and totals are kept but not shown
+ */
+export type OrderShow = 'price' | 'quantity'
+
 export interface OrderBlock extends BlockBase {
   kind: 'order'
   title: string
   items: OrderItem[]
   totals: Row[]
+  /** Missing on drafts saved before this option existed: treated as 'price'. */
+  show?: OrderShow
 }
 
 export interface CodeBlock extends BlockBase {

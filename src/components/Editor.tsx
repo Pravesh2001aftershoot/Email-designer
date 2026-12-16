@@ -58,6 +58,9 @@ function useHistory(initial: EmailDoc) {
   return { doc: state.present, set, undo, redo, canUndo: state.past.length > 0, canRedo: state.future.length > 0 }
 }
 
+/** Offered on an empty email: the blocks most emails are built from. */
+const QUICK_ADD: BlockKind[] = ['header', 'illustration', 'image', 'text', 'button', 'footer']
+
 function summary(b: Block): string {
   switch (b.kind) {
     case 'text':
@@ -246,6 +249,22 @@ export function Editor({
                   <Icon.Plus size={14} /> Add block
                 </Button>
               </div>
+              {doc.blocks.length === 0 && (
+                <div className="blocks-empty">
+                  <p className="blocks-empty__title">Start building your email</p>
+                  <p className="field__hint">Add blocks in order, top to bottom. You can move them later.</p>
+                  <div className="blocks-empty__actions">
+                    {QUICK_ADD.map((k) => (
+                      <Button key={k} size="sm" onClick={() => addBlock(k)}>
+                        <Icon.Plus size={14} /> {BLOCK_LABELS[k]}
+                      </Button>
+                    ))}
+                    <Button size="sm" variant="tertiary" onClick={() => setAddOpen(true)}>
+                      More blocks…
+                    </Button>
+                  </div>
+                </div>
+              )}
               <div className="block-list">
                 {doc.blocks.map((b, i) => {
                   const open = selected === b.id

@@ -389,7 +389,19 @@ function packageParts(ctx: Ctx, it: OrderItem) {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px"><tr><td style="padding:0 0 2px 12px;border-left:1px solid ${ctx.pal.border}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${rows}</table></td></tr></table>`
 }
 
+/** "2" → 2. Blank or non-numeric quantities count as one product. */
+const qtyOf = (q: string) => {
+  const n = parseInt(q.replace(/[^\d]/g, ''), 10)
+  return Number.isFinite(n) && n > 0 ? n : 1
+}
+
+/** Products in one order line: a package counts its contents, anything else its quantity. */
+export function lineQuantity(it: OrderItem) {
+  return it.includes?.length ? it.includes.reduce((n, p) => n + qtyOf(p.qty), 0) : qtyOf(it.qty)
+}
+
 function order(ctx: Ctx, b: OrderBlock) {
+  const byQty = b.show === 'quantity'
   const thumb = 72
   const items = b.items
     .map((it) => {
@@ -401,15 +413,17 @@ function order(ctx: Ctx, b: OrderBlock) {
       // A package keeps its rule under its contents, which span the full width.
       const pkg = !!it.includes?.length
       const rule = pkg ? '' : `border-bottom:1px solid ${ctx.pal.border};`
-      const main = `<tr>${pic}<td valign="top" style="padding:16px 0${pkg ? ' 0' : ''};${rule}font-family:${ctx.font.body}"><div style="font-size:14px;line-height:20px;font-weight:500;color:${ctx.pal.text}">${inline(it.title, ctx)}</div><div style="font-size:13px;line-height:20px;color:${ctx.pal.muted}">${inline(it.meta, ctx)}${it.qty ? ` &middot; Qty ${esc(it.qty)}` : ''}</div></td><td valign="top" align="right" style="padding:16px 0 ${pkg ? 0 : 16}px 12px;${rule}font-family:${ctx.font.body};font-size:14px;line-height:20px;color:${ctx.pal.text};white-space:nowrap">${esc(it.price)}</td></tr>`
+      const main = `<tr>${pic}<td valign="top" style="padding:16px 0${pkg ? ' 0' : ''};${rule}font-family:${ctx.font.body}"><div style="font-size:14px;line-height:20px;font-weight:500;color:${ctx.pal.text}">${inline(it.title, ctx)}</div><div style="font-size:13px;line-height:20px;color:${ctx.pal.muted}">${inline(it.meta, ctx)}${it.qty && !byQty ? ` &middot; Qty ${esc(it.qty)}` : ''}</div></td><td valign="top" align="right" style="padding:16px 0 ${pkg ? 0 : 16}px 12px;${rule}font-family:${ctx.font.body};font-size:14px;line-height:20px;color:${ctx.pal.text};white-space:nowrap">${byQty ? quantityLabel(it) : esc(it.price)}</td></tr>`
       if (!pkg) return main
       return `${main}<tr>${pic ? '<td></td>' : ''}<td colspan="2" style="padding:0 0 16px;border-bottom:1px solid ${ctx.pal.border}">${packageParts(ctx, it)}</td></tr>`
     })
     .join('')
   const cols = b.items.some((i) => i.image) ? 3 : 2
-  const totals = b.totals
+  const count = b.items.reduce((n, it) => n + lineQuantity(it), 0)
+  const rows = byQty ? (b.items.length ? [{ label: 'Total items', value: String(count) }] : []) : b.totals
+  const totals = rows
     .map((t, i) => {
-      const last = i === b.totals.length - 1
+      const last = i === rows.length - 1
       const style = last
         ? `padding-top:16px;font-size:16px;font-weight:600;color:${ctx.pal.text}`
         : `padding-top:10px;font-size:13px;color:${ctx.pal.muted}`
@@ -422,6 +436,12 @@ function order(ctx: Ctx, b: OrderBlock) {
     `${eyebrowTitle(ctx, b.title)}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid ${ctx.pal.border}">${items}${totals}</table>`,
     [0, 36],
   )
+}
+
+/** "× 2" for a product, "4 items" for a package. */
+function quantityLabel(it: OrderItem) {
+  const n = lineQuantity(it)
+  return it.includes?.length ? `${n}&nbsp;${n === 1 ? 'item' : 'items'}` : `&times;&nbsp;${n}`
 }
 
 function code(ctx: Ctx, b: CodeBlock) {
@@ -539,6 +559,11 @@ function renderBlock(ctx: Ctx, b: Block): string {
   }
 }
 
+/** Preview only: what a blank email shows until its first block is added. */
+function emptyState(ctx: Ctx) {
+  return `<tr><td class="px" style="padding:96px ${G}px"><div style="border:1px dashed ${ctx.pal.border};padding:56px 24px;text-align:center;font-family:${ctx.font.body}"><div style="font-size:15px;line-height:22px;color:${ctx.pal.text};font-weight:500">This email is empty</div><div style="padding-top:6px;font-size:13px;line-height:20px;color:${ctx.pal.subtle}">Add blocks from the panel: an illustration, text, a button, a footer.</div></div></td></tr>`
+}
+
 /* ───────────────────────────── document ───────────────────────────── */
 
 /**
@@ -571,7 +596,12 @@ export function renderEmail(doc: EmailDoc, opts: RenderOptions = { mode: 'export
   const font = fontPairById(doc.style.fonts)
   const ctx: Ctx = { doc, pal, accent: acc, font, radius: buttonRadius[doc.style.buttonShape], opts }
 
-  const body = doc.blocks.filter((b) => !b.hidden).map((b) => renderBlock(ctx, b)).join('\n')
+  const visible = doc.blocks.filter((b) => !b.hidden)
+  const body = visible.length
+    ? visible.map((b) => renderBlock(ctx, b)).join('\n')
+    : opts.mode === 'preview'
+      ? emptyState(ctx)
+      : ''
   const fontLink = font.googleHref
     ? `<!--[if !mso]><!--><link href="${font.googleHref}" rel="stylesheet"><!--<![endif]-->`
     : ''
