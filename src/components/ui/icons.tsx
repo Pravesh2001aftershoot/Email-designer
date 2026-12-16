@@ -163,6 +163,19 @@ export const Icon = {
       <rect x="13" y="13" width="7" height="7" rx="1" />
     </svg>
   ),
+  Link: (p: P) => (
+    <svg {...base(p)}>
+      <path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" />
+      <path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" />
+    </svg>
+  ),
+  Unlink: (p: P) => (
+    <svg {...base(p)}>
+      <path d="M15.5 13.5 19.4 9.6a4.5 4.5 0 0 0-6.4-6.4l-1 1" />
+      <path d="M8.5 10.5 4.6 14.4a4.5 4.5 0 0 0 6.4 6.4l1-1" />
+      <path d="M4 4l16 16" />
+    </svg>
+  ),
   Logo: (p: P) => (
     <svg {...base(p)}>
       <path d="M4 18 12 5l8 13" />

@@ -215,6 +215,40 @@ code {
 .input:focus { outline: none; border-color: var(--edge-focus); box-shadow: 0 0 0 4px var(--focus-halo); }
 .input--sm { height: 34px; font-size: var(--text-13); padding: 0 10px; }
 .input--area { height: auto; padding: 10px 12px; line-height: 1.5; resize: vertical; }
+.input--warn { border-color: var(--amber-700); }
+[data-theme='dark'] .input--warn { border-color: #fbbf24; }
+
+/* Linkable text: label row with a Link action, then one URL row per link. */
+.field__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 18px; }
+.link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 2px 6px;
+  border: 0;
+  background: none;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-12);
+  font-weight: 500;
+  color: var(--type-2);
+  transition: background var(--dur-fast), color var(--dur-fast);
+}
+.link-btn:hover { background: var(--surface-2); color: var(--type-0); }
+.link-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-halo); }
+.link-list { display: grid; gap: 6px; }
+.link-row { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr) auto; gap: 6px; align-items: center; }
+.link-row__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--text-13);
+  color: var(--type-1);
+}
+.link-row__label svg { flex: none; color: var(--type-3); }
+.link-row__label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sub-card .link-row .input { background: var(--surface-1); }
 
 .select { position: relative; display: block; }
 .select select {
@@ -593,6 +627,8 @@ code {
 .rows-editor { display: grid; gap: var(--space-2); }
 .rows-editor__row { display: grid; grid-template-columns: 1fr 1.3fr auto; gap: 6px; align-items: center; }
 .rows-editor .btn { justify-self: start; }
+.rows-editor__group { display: grid; gap: 6px; }
+.rows-editor__row--link { grid-template-columns: 1fr 1.3fr auto auto; gap: 4px; }
 .ratio-row { display: flex; gap: var(--space-2); }
 .ratio-row .select { flex: 0 0 96px; }
 .fit-control { padding: 12px; border-radius: var(--radius-md); background: var(--surface-2); }

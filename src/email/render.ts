@@ -1,4 +1,5 @@
 import { ILLO_RATIO, ILLO_WIDTH, illustrationColors, illustrationSvg, svgDataUri } from './illustrations'
+import { LINK_PATTERN } from './links'
 import { containSize, justifyRow, objectPosition, ratioOf } from './images'
 import { validityText } from './offer'
 import { accentById, buttonRadius, fontPairById, layout, palettes } from './tokens'
@@ -66,14 +67,18 @@ const safeUrl = (u: string) => {
   return esc(`https://${t}`)
 }
 
-/** **bold** and [label](url) inside plain text; everything else escaped. */
+/**
+ * **bold** and [label](url) inside plain text; everything else escaped.
+ * Links are drawn as text CTAs: accent colour (contrast-checked per theme),
+ * medium weight, underlined so they read as links even where colour is lost.
+ */
 function inline(s: string, ctx: Ctx) {
   return esc(s)
     .replace(/\*\*(.+?)\*\*/g, `<strong style="font-weight:600;color:${ctx.pal.text}">$1</strong>`)
     .replace(
-      /\[([^\]]+)\]\(([^)\s]+)\)/g,
+      LINK_PATTERN,
       (_m, label, url) =>
-        `<a href="${safeUrl(url.replace(/&amp;/g, '&'))}" style="color:${ctx.pal.text};text-decoration:underline">${label}</a>`,
+        `<a href="${safeUrl(url.replace(/&amp;/g, '&'))}" style="color:${ctx.accent.fill};font-weight:500;text-decoration:underline;text-underline-offset:3px">${label}</a>`,
     )
 }
 

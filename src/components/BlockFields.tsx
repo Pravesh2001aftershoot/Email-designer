@@ -1,9 +1,11 @@
+import { useRef } from 'react'
 import { SAMPLE, item as makeItem } from '../email/blocks'
 import { ILLUSTRATIONS, illustrationColors, illustrationSvg, svgDataUri } from '../email/illustrations'
 import { COMMON_RATIOS, cropLoss, leastCropRatio, ratioLabel, ratioOf } from '../email/images'
 import { datesInverted, validityText } from '../email/offer'
 import type { Align, Block, EmailStyle, GalleryBlock, IllustrationBlock, ImageFit, ImageRef, OfferBlock, OrderItem, PackagePart, Row } from '../email/types'
 import { ImageInput } from './ImageInput'
+import { keepSelection, LINK_SHORTCUT, LinkableText, useLinks } from './LinkableText'
 import { Icon } from './ui/icons'
 import { Button, Field, IconButton, Segmented, Select, Switch, TextInput } from './ui/primitives'
 
@@ -31,15 +33,9 @@ export function BlockFields({ block, onChange, style }: { block: Block; onChange
     case 'text':
       return (
         <div className="stack-4">
-          <Field label="Eyebrow">
-            <TextInput value={block.eyebrow} onChange={(eyebrow) => set({ eyebrow })} placeholder="Small label above the heading" />
-          </Field>
-          <Field label="Heading">
-            <TextInput multiline rows={2} value={block.heading} onChange={(heading) => set({ heading })} />
-          </Field>
-          <Field label="Body" hint="Blank line = new paragraph. **bold** and [link](https://…) are supported.">
-            <TextInput multiline rows={5} value={block.body} onChange={(body) => set({ body })} />
-          </Field>
+          <LinkableText label="Eyebrow" value={block.eyebrow} onChange={(eyebrow) => set({ eyebrow })} placeholder="Small label above the heading" />
+          <LinkableText label="Heading" multiline rows={2} value={block.heading} onChange={(heading) => set({ heading })} />
+          <LinkableText label="Body" hint="Blank line = new paragraph. **bold** is supported. To add a link, select words and press Link." multiline rows={5} value={block.body} onChange={(body) => set({ body })} />
           <div className="grid-2">
             <Field label="Size">
               <Select
@@ -102,9 +98,7 @@ export function BlockFields({ block, onChange, style }: { block: Block; onChange
           <FitControl fit={block.fit} ratio={block.ratio} images={[block.image]} onChange={(fit, ratio) => set({ fit, ratio })} />
           <Switch checked={block.bleed} onChange={(bleed) => set({ bleed })} label="Full width" hint="Edge to edge, no side margins" />
           <div className="grid-2">
-            <Field label="Caption">
-              <TextInput value={block.caption} onChange={(caption) => set({ caption })} placeholder="Optional" />
-            </Field>
+            <LinkableText label="Caption" value={block.caption} onChange={(caption) => set({ caption })} placeholder="Optional" />
             <Field label="Link URL">
               <TextInput value={block.url} onChange={(url) => set({ url })} placeholder="Optional" />
             </Field>
@@ -135,15 +129,9 @@ export function BlockFields({ block, onChange, style }: { block: Block; onChange
               ]}
             />
           </Field>
-          <Field label="Eyebrow">
-            <TextInput value={block.eyebrow} onChange={(eyebrow) => set({ eyebrow })} />
-          </Field>
-          <Field label="Heading">
-            <TextInput value={block.heading} onChange={(heading) => set({ heading })} />
-          </Field>
-          <Field label="Body">
-            <TextInput multiline value={block.body} onChange={(body) => set({ body })} />
-          </Field>
+          <LinkableText label="Eyebrow" value={block.eyebrow} onChange={(eyebrow) => set({ eyebrow })} />
+          <LinkableText label="Heading" value={block.heading} onChange={(heading) => set({ heading })} />
+          <LinkableText label="Body" multiline value={block.body} onChange={(body) => set({ body })} />
           <div className="grid-2">
             <Field label="Link label">
               <TextInput value={block.linkLabel} onChange={(linkLabel) => set({ linkLabel })} />
@@ -180,19 +168,16 @@ export function BlockFields({ block, onChange, style }: { block: Block; onChange
     case 'details':
       return (
         <div className="stack-4">
-          <Field label="Title">
-            <TextInput value={block.title} onChange={(title) => set({ title })} placeholder="Optional" />
-          </Field>
-          <RowsEditor rows={block.rows} onChange={(rows) => set({ rows })} labelA="Label" labelB="Value" />
+          <LinkableText label="Title" value={block.title} onChange={(title) => set({ title })} placeholder="Optional" />
+          <RowsEditor rows={block.rows} onChange={(rows) => set({ rows })} labelA="Label" labelB="Value" linkable />
+          <p className="field__hint">To link words in a row, select them and press the link button ({LINK_SHORTCUT}).</p>
         </div>
       )
 
     case 'order':
       return (
         <div className="stack-4">
-          <Field label="Title">
-            <TextInput value={block.title} onChange={(title) => set({ title })} />
-          </Field>
+          <LinkableText label="Title" value={block.title} onChange={(title) => set({ title })} />
           <OrderItemsEditor items={block.items} onChange={(items) => set({ items })} />
           <span className="field__label">Totals (last row is emphasised)</span>
           <RowsEditor rows={block.totals} onChange={(totals) => set({ totals })} labelA="Label" labelB="Amount" />
@@ -216,16 +201,12 @@ export function BlockFields({ block, onChange, style }: { block: Block; onChange
             />
           </Field>
           <div className="grid-2">
-            <Field label="Label">
-              <TextInput value={block.label} onChange={(label) => set({ label })} />
-            </Field>
+            <LinkableText label="Label" value={block.label} onChange={(label) => set({ label })} />
             <Field label="Code">
               <TextInput value={block.code} onChange={(code) => set({ code })} />
             </Field>
           </div>
-          <Field label="Note">
-            <TextInput value={block.note} onChange={(note) => set({ note })} />
-          </Field>
+          <LinkableText label="Note" value={block.note} onChange={(note) => set({ note })} />
         </div>
       )
 
@@ -235,12 +216,8 @@ export function BlockFields({ block, onChange, style }: { block: Block; onChange
     case 'quote':
       return (
         <div className="stack-4">
-          <Field label="Quote">
-            <TextInput multiline value={block.text} onChange={(text) => set({ text })} />
-          </Field>
-          <Field label="Attribution">
-            <TextInput value={block.cite} onChange={(cite) => set({ cite })} />
-          </Field>
+          <LinkableText label="Quote" multiline value={block.text} onChange={(text) => set({ text })} />
+          <LinkableText label="Attribution" value={block.cite} onChange={(cite) => set({ cite })} />
         </div>
       )
 
@@ -249,12 +226,8 @@ export function BlockFields({ block, onChange, style }: { block: Block; onChange
         <div className="stack-4">
           <span className="field__label">Links</span>
           <RowsEditor rows={block.links} onChange={(links) => set({ links })} labelA="Label" labelB="URL" />
-          <Field label="Address">
-            <TextInput multiline rows={2} value={block.address} onChange={(address) => set({ address })} />
-          </Field>
-          <Field label="Note">
-            <TextInput multiline rows={2} value={block.note} onChange={(note) => set({ note })} />
-          </Field>
+          <LinkableText label="Address" multiline rows={2} value={block.address} onChange={(address) => set({ address })} />
+          <LinkableText label="Note" multiline rows={2} value={block.note} onChange={(note) => set({ note })} />
           <Switch
             checked={block.unsubscribe}
             onChange={(unsubscribe) => set({ unsubscribe })}
@@ -277,16 +250,10 @@ export function OfferFields({ block, onChange }: { block: OfferBlock; onChange: 
   return (
     <div className="stack-4">
       <div className="grid-2">
-        <Field label="Discount">
-          <TextInput value={block.value} onChange={(value) => set({ value })} placeholder="e.g. 25% off" />
-        </Field>
-        <Field label="Label">
-          <TextInput value={block.label} onChange={(label) => set({ label })} placeholder="e.g. Black Friday" />
-        </Field>
+        <LinkableText label="Discount" value={block.value} onChange={(value) => set({ value })} placeholder="e.g. 25% off" />
+        <LinkableText label="Label" value={block.label} onChange={(label) => set({ label })} placeholder="e.g. Black Friday" />
       </div>
-      <Field label="Applies to">
-        <TextInput value={block.appliesTo} onChange={(appliesTo) => set({ appliesTo })} placeholder="e.g. Prints, albums and wall art" />
-      </Field>
+      <LinkableText label="Applies to" value={block.appliesTo} onChange={(appliesTo) => set({ appliesTo })} placeholder="e.g. Prints, albums and wall art" />
 
       <Field label="How clients redeem it">
         <Segmented
@@ -368,9 +335,7 @@ export function OfferFields({ block, onChange }: { block: OfferBlock; onChange: 
         </p>
       )}
 
-      <Field label="Terms" hint="Optional fine print.">
-        <TextInput multiline rows={2} value={block.terms} onChange={(terms) => set({ terms })} placeholder="e.g. One use per client. Not valid on sessions." />
-      </Field>
+      <LinkableText label="Terms" hint="Optional fine print." multiline rows={2} value={block.terms} onChange={(terms) => set({ terms })} placeholder="e.g. One use per client. Not valid on sessions." />
     </div>
   )
 }
@@ -569,12 +534,8 @@ function GalleryFields({ block, onChange }: { block: GalleryBlock; onChange: (b:
             </div>
             <ImageInput value={it.image} onChange={(image) => setItem(i, { image })} showFocal={block.fit === 'cover'} frameRatio={block.ratio} compact />
             <div className="grid-2">
-              <Field label="Title">
-                <TextInput value={it.title} onChange={(title) => setItem(i, { title })} placeholder="Optional" />
-              </Field>
-              <Field label="Meta / price">
-                <TextInput value={it.meta} onChange={(meta) => setItem(i, { meta })} placeholder="Optional" />
-              </Field>
+              <LinkableText label="Title" value={it.title} onChange={(title) => setItem(i, { title })} placeholder="Optional" />
+              <LinkableText label="Meta / price" value={it.meta} onChange={(meta) => setItem(i, { meta })} placeholder="Optional" />
             </div>
             <Field label="Link URL">
               <TextInput value={it.url} onChange={(url) => setItem(i, { url })} placeholder="Optional" />
@@ -589,22 +550,72 @@ function GalleryFields({ block, onChange }: { block: GalleryBlock; onChange: (b:
   )
 }
 
-function RowsEditor({ rows, onChange, labelA, labelB }: { rows: Row[]; onChange: (r: Row[]) => void; labelA: string; labelB: string }) {
+function RowsEditor({ rows, onChange, labelA, labelB, linkable }: { rows: Row[]; onChange: (r: Row[]) => void; labelA: string; labelB: string; linkable?: boolean }) {
   const setRow = (i: number, p: Partial<Row>) => onChange(rows.map((r, j) => (j === i ? { ...r, ...p } : r)))
+  const remove = (i: number) => onChange(rows.filter((_, j) => j !== i))
   return (
     <div className="rows-editor">
-      {rows.map((r, i) => (
-        <div className="rows-editor__row" key={i}>
-          <input className="input input--sm" aria-label={labelA} placeholder={labelA} value={r.label} onChange={(e) => setRow(i, { label: e.target.value })} />
-          <input className="input input--sm" aria-label={labelB} placeholder={labelB} value={r.value} onChange={(e) => setRow(i, { value: e.target.value })} />
-          <IconButton label="Remove row" size="sm" onClick={() => onChange(rows.filter((_, j) => j !== i))}>
-            <Icon.Close size={14} />
-          </IconButton>
-        </div>
-      ))}
+      {rows.map((r, i) =>
+        linkable ? (
+          <LinkableRow key={i} row={r} onChange={(p) => setRow(i, p)} onRemove={() => remove(i)} labelA={labelA} labelB={labelB} />
+        ) : (
+          <div className="rows-editor__row" key={i}>
+            <input className="input input--sm" aria-label={labelA} placeholder={labelA} value={r.label} onChange={(e) => setRow(i, { label: e.target.value })} />
+            <input className="input input--sm" aria-label={labelB} placeholder={labelB} value={r.value} onChange={(e) => setRow(i, { value: e.target.value })} />
+            <IconButton label="Remove row" size="sm" onClick={() => remove(i)}>
+              <Icon.Close size={14} />
+            </IconButton>
+          </div>
+        ),
+      )}
       <Button size="sm" variant="tertiary" onClick={() => onChange([...rows, { label: '', value: '' }])}>
         <Icon.Plus size={14} /> Add row
       </Button>
+    </div>
+  )
+}
+
+/**
+ * A label / value row whose words can be linked. The link button acts on
+ * whichever of the two inputs was used last (the value, until the label is
+ * focused); each side lists its own links and URL fields under the row.
+ */
+function LinkableRow({ row, onChange, onRemove, labelA, labelB }: { row: Row; onChange: (p: Partial<Row>) => void; onRemove: () => void; labelA: string; labelB: string }) {
+  const label = useLinks(row.label, (v) => onChange({ label: v }))
+  const value = useLinks(row.value, (v) => onChange({ value: v }))
+  const last = useRef<'label' | 'value'>('value')
+  return (
+    <div className="rows-editor__group">
+      <div className="rows-editor__row rows-editor__row--link">
+        <input
+          ref={label.inputRef}
+          className="input input--sm"
+          aria-label={labelA}
+          placeholder={labelA}
+          value={row.label}
+          onFocus={() => (last.current = 'label')}
+          onKeyDown={label.onKeyDown}
+          onChange={(e) => onChange({ label: e.target.value })}
+        />
+        <input
+          ref={value.inputRef}
+          className="input input--sm"
+          aria-label={labelB}
+          placeholder={labelB}
+          value={row.value}
+          onFocus={() => (last.current = 'value')}
+          onKeyDown={value.onKeyDown}
+          onChange={(e) => onChange({ value: e.target.value })}
+        />
+        <IconButton label={`Make the selected words a link (${LINK_SHORTCUT})`} size="sm" {...keepSelection} onClick={() => (last.current === 'label' ? label : value).makeLink()}>
+          <Icon.Link size={14} />
+        </IconButton>
+        <IconButton label="Remove row" size="sm" onClick={onRemove}>
+          <Icon.Close size={14} />
+        </IconButton>
+      </div>
+      {label.panel}
+      {value.panel}
     </div>
   )
 }
@@ -630,16 +641,12 @@ function PackagePartsEditor({ parts, onChange }: { parts: PackagePart[]; onChang
               </IconButton>
             </span>
           </div>
-          <Field label="Product">
-            <TextInput value={p.title} onChange={(title) => setPart(i, { title })} />
-          </Field>
+          <LinkableText label="Product" value={p.title} onChange={(title) => setPart(i, { title })} />
           <div className="grid-2">
             <Field label="Qty">
               <TextInput value={p.qty} onChange={(qty) => setPart(i, { qty })} />
             </Field>
-            <Field label="Status">
-              <TextInput value={p.note} onChange={(note) => setPart(i, { note })} placeholder="e.g. Ships separately" />
-            </Field>
+            <LinkableText label="Status" value={p.note} onChange={(note) => setPart(i, { note })} placeholder="e.g. Ships separately" />
           </div>
           <Switch
             label="Delivered with this email"
@@ -680,12 +687,8 @@ function OrderItemsEditor({ items, onChange }: { items: OrderItem[]; onChange: (
           </div>
           {it.image && <ImageInput value={it.image} onChange={(image) => setItem(i, { image })} compact maxW={400} />}
           <div className="grid-2">
-            <Field label="Title">
-              <TextInput value={it.title} onChange={(title) => setItem(i, { title })} />
-            </Field>
-            <Field label="Variant">
-              <TextInput value={it.meta} onChange={(meta) => setItem(i, { meta })} />
-            </Field>
+            <LinkableText label="Title" value={it.title} onChange={(title) => setItem(i, { title })} />
+            <LinkableText label="Variant" value={it.meta} onChange={(meta) => setItem(i, { meta })} />
             <Field label="Qty">
               <TextInput value={it.qty} onChange={(qty) => setItem(i, { qty })} />
             </Field>
