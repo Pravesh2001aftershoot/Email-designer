@@ -158,7 +158,7 @@ export const templates: Template[] = [
     description: 'Prints, albums and wall art, with totals and delivery.',
     tags: ['print', 'prints', 'order', 'album', 'canvas', 'wall art', 'frame', 'store', 'purchase', 'confirmation'],
     subject: 'Your print order is confirmed',
-    preheader: 'Order PR-2041: two prints, an album and a canvas.',
+    preheader: 'Order PR-2041: two prints, an album and a wall art package.',
     blocks: () => [
       header({ linkLabel: 'Order PR-2041' }),
       illustration('print-order', { backdrop: 'panel' }),
@@ -172,12 +172,23 @@ export const templates: Template[] = [
         items: [
           { image: null, title: 'Fine art print, 8 × 10 in', meta: 'Cotton rag · Matte', qty: '2', price: '$90.00' },
           { image: null, title: 'Layflat album, 10 × 10 in', meta: '30 spreads · Linen cover', qty: '1', price: '$640.00' },
-          { image: null, title: 'Canvas, 16 × 24 in', meta: 'Gallery wrap', qty: '1', price: '$260.00' },
+          {
+            image: null,
+            title: 'Wall art package',
+            meta: 'Package · 3 items',
+            qty: '',
+            price: '$780.00',
+            includes: [
+              { title: 'Canvas, 16 × 24 in', qty: '1', note: 'In this shipment', delivered: true },
+              { title: 'Framed print, 11 × 14 in', qty: '2', note: 'Ships 12 January', delivered: false },
+              { title: 'Digital files of all three', qty: '1', note: 'Sent by email', delivered: false },
+            ],
+          },
         ],
         totals: [
-          { label: 'Subtotal', value: '$990.00' },
+          { label: 'Subtotal', value: '$1,510.00' },
           { label: 'Shipping', value: 'Complimentary' },
-          { label: 'Total', value: '$990.00' },
+          { label: 'Total', value: '$1,510.00' },
         ],
       }),
       details([
@@ -185,6 +196,61 @@ export const templates: Template[] = [
         { label: 'Shipping to', value: 'Maya Chen\n48 Alder Street\nPortland, OR 97205' },
       ]),
       button({ label: 'View your order', variant: 'outline' }),
+      service(),
+    ],
+  },
+  {
+    id: 'digital-download-purchase',
+    name: 'Digital downloads purchased',
+    purpose: 'transactional',
+    description: 'Receipt for purchased digital files, with a download button.',
+    tags: ['digital', 'digital download', 'digital downloads', 'digital files', 'purchase', 'purchased', 'bought', 'receipt', 'download', 'high resolution', 'print release', 'order'],
+    subject: 'Your digital downloads are ready',
+    preheader: 'Order DL-1187: 70 high-resolution files, ready to download.',
+    blocks: () => [
+      header({ linkLabel: 'Order DL-1187' }),
+      illustration('digital-download-purchase', { backdrop: 'panel', size: 'lg' }),
+      text({
+        eyebrow: 'Purchase complete',
+        heading: 'Thank you, Maya.\nYour files are ready',
+        body: 'Your digital downloads are ready. Save them to your computer or phone, and keep a backup somewhere safe.',
+        size: 'title',
+      }),
+      button({ label: 'Download your files' }),
+      order({
+        title: 'Purchase summary',
+        items: [
+          { image: null, title: 'Individual digital files', meta: 'High resolution · JPEG', qty: '20', price: '$300.00' },
+          {
+            image: null,
+            title: 'Heirloom package',
+            meta: 'Package · 4 items',
+            qty: '',
+            price: '$1,200.00',
+            includes: [
+              { title: 'High-resolution digital files', qty: '50', note: 'In this email', delivered: true },
+              { title: 'Personal print release', qty: '1', note: 'In this email', delivered: true },
+              { title: 'Layflat album, 10 × 10 in', qty: '1', note: 'Ships separately', delivered: false },
+              { title: 'Fine art print, 8 × 10 in', qty: '2', note: 'Ships separately', delivered: false },
+            ],
+          },
+        ],
+        totals: [
+          { label: 'Subtotal', value: '$1,500.00' },
+          { label: 'Tax', value: '$120.00' },
+          { label: 'Total paid', value: '$1,620.00' },
+        ],
+      }),
+      details([
+        { label: 'Order', value: 'DL-1187 · 16 December 2026' },
+        { label: 'Paid with', value: 'Visa ending 4242' },
+        { label: 'Files', value: '70 photos · 3.9 GB' },
+        { label: 'Link expires', value: '15 January 2027' },
+      ]),
+      text({
+        body: 'The album and prints from your package are made to order and ship separately. We will email tracking details when they leave. If a download stops partway through, open the link again to restart it.',
+        size: 'small',
+      }),
       service(),
     ],
   },
@@ -203,7 +269,18 @@ export const templates: Template[] = [
       order({
         title: 'Summary',
         items: [
-          { image: null, title: 'Wedding collection, balance', meta: '8 hours · two photographers', qty: '', price: '$1,000.00' },
+          {
+            image: null,
+            title: 'Wedding collection, balance',
+            meta: 'Package · 3 items',
+            qty: '',
+            price: '$1,000.00',
+            includes: [
+              { title: 'Wedding day coverage, 8 hours', qty: '1', note: 'Completed', delivered: true },
+              { title: 'Online gallery, 486 photos', qty: '1', note: 'Delivered', delivered: true },
+              { title: 'Layflat album, 10 × 10 in', qty: '1', note: 'In production', delivered: false },
+            ],
+          },
           { image: null, title: 'Engagement session', meta: '60 minutes · 40 edited photos', qty: '', price: '$250.00' },
         ],
         totals: [
@@ -487,7 +564,7 @@ export const templates: Template[] = [
 ]
 
 export const PURPOSES: { id: Purpose; label: string; hint: string }[] = [
-  { id: 'transactional', label: 'Transactional', hint: 'Galleries, downloads, orders, bookings' },
+  { id: 'transactional', label: 'Transactional', hint: 'Galleries, downloads, purchases, bookings' },
   { id: 'communication', label: 'Communication', hint: 'Welcome, reminders, reviews, news' },
   { id: 'promotional', label: 'Promotional', hint: 'Mini sessions, print sales, gift cards' },
 ]

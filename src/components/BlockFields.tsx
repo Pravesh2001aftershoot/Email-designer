@@ -1,7 +1,7 @@
 import { SAMPLE, item as makeItem } from '../email/blocks'
 import { ILLUSTRATIONS, illustrationColors, illustrationSvg, svgDataUri } from '../email/illustrations'
 import { COMMON_RATIOS, cropLoss, leastCropRatio, ratioLabel, ratioOf } from '../email/images'
-import type { Align, Block, EmailStyle, GalleryBlock, IllustrationBlock, ImageFit, ImageRef, OrderItem, Row } from '../email/types'
+import type { Align, Block, EmailStyle, GalleryBlock, IllustrationBlock, ImageFit, ImageRef, OrderItem, PackagePart, Row } from '../email/types'
 import { ImageInput } from './ImageInput'
 import { Icon } from './ui/icons'
 import { Button, Field, IconButton, Segmented, Select, Switch, TextInput } from './ui/primitives'
@@ -496,6 +496,58 @@ function RowsEditor({ rows, onChange, labelA, labelB }: { rows: Row[]; onChange:
   )
 }
 
+const newPart = (delivered: boolean): PackagePart => ({
+  title: 'Product',
+  qty: '1',
+  note: delivered ? 'In this email' : 'Ships separately',
+  delivered,
+})
+
+function PackagePartsEditor({ parts, onChange }: { parts: PackagePart[]; onChange: (p: PackagePart[]) => void }) {
+  const setPart = (i: number, p: Partial<PackagePart>) => onChange(parts.map((it, j) => (j === i ? { ...it, ...p } : it)))
+  return (
+    <div className="stack-3">
+      {parts.map((p, i) => (
+        <div className="sub-card" key={i}>
+          <div className="sub-card__head">
+            <span className="field__label">Package item {i + 1}</span>
+            <span className="sub-card__actions">
+              <IconButton label="Remove item" size="sm" onClick={() => onChange(parts.filter((_, j) => j !== i))} disabled={parts.length <= 1}>
+                <Icon.Trash size={14} />
+              </IconButton>
+            </span>
+          </div>
+          <Field label="Product">
+            <TextInput value={p.title} onChange={(title) => setPart(i, { title })} />
+          </Field>
+          <div className="grid-2">
+            <Field label="Qty">
+              <TextInput value={p.qty} onChange={(qty) => setPart(i, { qty })} />
+            </Field>
+            <Field label="Status">
+              <TextInput value={p.note} onChange={(note) => setPart(i, { note })} placeholder="e.g. Ships separately" />
+            </Field>
+          </div>
+          <Switch
+            label="Delivered with this email"
+            checked={p.delivered}
+            onChange={(delivered) =>
+              setPart(i, {
+                delivered,
+                // swap the default status along with the switch; keep anything custom
+                note: p.note === newPart(!delivered).note ? newPart(delivered).note : p.note,
+              })
+            }
+          />
+        </div>
+      ))}
+      <Button size="sm" variant="tertiary" onClick={() => onChange([...parts, newPart(false)])}>
+        <Icon.Plus size={14} /> Add package item
+      </Button>
+    </div>
+  )
+}
+
 function OrderItemsEditor({ items, onChange }: { items: OrderItem[]; onChange: (i: OrderItem[]) => void }) {
   const setItem = (i: number, p: Partial<OrderItem>) => onChange(items.map((it, j) => (j === i ? { ...it, ...p } : it)))
   return (
@@ -528,6 +580,13 @@ function OrderItemsEditor({ items, onChange }: { items: OrderItem[]; onChange: (
               <TextInput value={it.price} onChange={(price) => setItem(i, { price })} />
             </Field>
           </div>
+          <Switch
+            label="Package"
+            hint="List what the package contains and which items arrive with this email."
+            checked={!!it.includes}
+            onChange={(on) => setItem(i, { includes: on ? [newPart(true), newPart(false)] : undefined })}
+          />
+          {it.includes && <PackagePartsEditor parts={it.includes} onChange={(includes) => setItem(i, { includes })} />}
         </div>
       ))}
       <Button size="sm" variant="tertiary" onClick={() => onChange([...items, { image: null, title: 'Item', meta: '', qty: '1', price: '$0.00' }])}>

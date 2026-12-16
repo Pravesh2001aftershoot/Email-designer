@@ -62,6 +62,7 @@ export type IllustrationId =
   | 'gallery-delivered'
   | 'private-gallery-access'
   | 'download-ready'
+  | 'digital-download-purchase'
   | 'gallery-expiring'
   | 'selections-received'
   | 'print-order'
@@ -165,12 +166,24 @@ export interface DetailsBlock extends BlockBase {
   rows: Row[]
 }
 
+/** One product inside a package line. */
+export interface PackagePart {
+  title: string
+  qty: string
+  /** Short status, e.g. "In this email", "Ships separately". */
+  note: string
+  /** Delivered with this email (ticked); otherwise shown muted. */
+  delivered: boolean
+}
+
 export interface OrderItem {
   image: ImageRef | null
   title: string
   meta: string
   qty: string
   price: string
+  /** When set, the line is a package and these are its contents. */
+  includes?: PackagePart[]
 }
 
 export interface OrderBlock extends BlockBase {

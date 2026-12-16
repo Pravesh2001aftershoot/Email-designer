@@ -15,6 +15,7 @@ import type {
   ImageBlock,
   ImageRef,
   OrderBlock,
+  OrderItem,
   QuoteBlock,
   SpacerBlock,
   SplitBlock,
@@ -359,6 +360,28 @@ function details(ctx: Ctx, b: DetailsBlock) {
   )
 }
 
+/**
+ * A package line's contents, indented under its title. Parts delivered with
+ * this email are ticked in the accent; the rest are muted with their status.
+ */
+function packageParts(ctx: Ctx, it: OrderItem) {
+  if (!it.includes?.length) return ''
+  const rows = it.includes
+    .map((p) => {
+      const mark = p.delivered
+        ? `<span style="color:${ctx.accent.fill};font-weight:600">&#10003;</span>`
+        : `<span style="color:${ctx.pal.subtle}">&ndash;</span>`
+      const color = p.delivered ? ctx.pal.text : ctx.pal.muted
+      const qty = p.qty && p.qty !== '1' ? ` <span style="color:${ctx.pal.subtle}">&times;&nbsp;${esc(p.qty)}</span>` : ''
+      const note = p.note
+        ? `<td valign="top" align="right" style="padding:6px 0 0 12px;font-family:${ctx.font.body};font-size:11px;line-height:18px;letter-spacing:0.04em;color:${p.delivered ? ctx.pal.text : ctx.pal.subtle};text-align:right;white-space:nowrap">${inline(p.note, ctx)}</td>`
+        : '<td></td>'
+      return `<tr><td width="16" valign="top" style="padding:6px 0 0;font-family:${ctx.font.body};font-size:12px;line-height:18px;width:16px">${mark}</td><td valign="top" style="padding:6px 0 0;font-family:${ctx.font.body};font-size:13px;line-height:18px;color:${color}">${inline(p.title, ctx)}${qty}</td>${note}</tr>`
+    })
+    .join('')
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px"><tr><td style="padding:0 0 2px 12px;border-left:1px solid ${ctx.pal.border}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${rows}</table></td></tr></table>`
+}
+
 function order(ctx: Ctx, b: OrderBlock) {
   const thumb = 72
   const items = b.items
@@ -368,7 +391,12 @@ function order(ctx: Ctx, b: OrderBlock) {
         const s = containSize(it.image, thumb, thumb)
         pic = `<td width="${thumb}" valign="top" style="padding:16px 16px 16px 0"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="${thumb}" height="${thumb}" align="center" valign="middle" bgcolor="${ctx.pal.surfaceAlt}" style="width:${thumb}px;height:${thumb}px;background:${ctx.pal.surfaceAlt}"><img src="${esc(it.image.src)}" alt="${esc(it.image.alt)}" width="${s.w}" height="${s.h}" style="display:block;width:${s.w}px;height:${s.h}px;border:0"></td></tr></table></td>`
       }
-      return `<tr>${pic}<td valign="top" style="padding:16px 0;border-bottom:1px solid ${ctx.pal.border};font-family:${ctx.font.body}"><div style="font-size:14px;line-height:20px;font-weight:500;color:${ctx.pal.text}">${inline(it.title, ctx)}</div><div style="font-size:13px;line-height:20px;color:${ctx.pal.muted}">${inline(it.meta, ctx)}${it.qty ? ` &middot; Qty ${esc(it.qty)}` : ''}</div></td><td valign="top" align="right" style="padding:16px 0 16px 12px;border-bottom:1px solid ${ctx.pal.border};font-family:${ctx.font.body};font-size:14px;line-height:20px;color:${ctx.pal.text};white-space:nowrap">${esc(it.price)}</td></tr>`
+      // A package keeps its rule under its contents, which span the full width.
+      const pkg = !!it.includes?.length
+      const rule = pkg ? '' : `border-bottom:1px solid ${ctx.pal.border};`
+      const main = `<tr>${pic}<td valign="top" style="padding:16px 0${pkg ? ' 0' : ''};${rule}font-family:${ctx.font.body}"><div style="font-size:14px;line-height:20px;font-weight:500;color:${ctx.pal.text}">${inline(it.title, ctx)}</div><div style="font-size:13px;line-height:20px;color:${ctx.pal.muted}">${inline(it.meta, ctx)}${it.qty ? ` &middot; Qty ${esc(it.qty)}` : ''}</div></td><td valign="top" align="right" style="padding:16px 0 ${pkg ? 0 : 16}px 12px;${rule}font-family:${ctx.font.body};font-size:14px;line-height:20px;color:${ctx.pal.text};white-space:nowrap">${esc(it.price)}</td></tr>`
+      if (!pkg) return main
+      return `${main}<tr>${pic ? '<td></td>' : ''}<td colspan="2" style="padding:0 0 16px;border-bottom:1px solid ${ctx.pal.border}">${packageParts(ctx, it)}</td></tr>`
     })
     .join('')
   const cols = b.items.some((i) => i.image) ? 3 : 2

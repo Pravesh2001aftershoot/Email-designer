@@ -8,7 +8,7 @@ import type { Purpose, Template } from './types'
  */
 
 const PURPOSE_WORDS: Record<Purpose, string[]> = {
-  transactional: ['gallery', 'delivered', 'delivery', 'ready', 'download', 'password', 'private', 'pin', 'access', 'expiring', 'expire', 'expires', 'archive', 'proofing', 'favourites', 'favorites', 'selections', 'order', 'invoice', 'payment', 'balance', 'retainer', 'receipt', 'booking', 'booked', 'confirm', 'confirmation', 'contract'],
+  transactional: ['gallery', 'delivered', 'delivery', 'ready', 'download', 'password', 'private', 'pin', 'access', 'expiring', 'expire', 'expires', 'archive', 'proofing', 'favourites', 'favorites', 'selections', 'order', 'purchase', 'purchased', 'digital', 'invoice', 'payment', 'balance', 'retainer', 'receipt', 'booking', 'booked', 'confirm', 'confirmation', 'contract'],
   communication: ['welcome', 'reminder', 'prepare', 'what to wear', 'sneak peek', 'preview', 'first look', 'review', 'testimonial', 'feedback', 'thank', 'thanks', 'anniversary', 'news', 'announcement', 'newsletter', 'update', 'dates', 'availability'],
   promotional: ['sale', 'discount', 'off', 'offer', 'promo', 'coupon', 'code', 'mini', 'minis', 'mini session', 'gift', 'gift card', 'voucher', 'holiday', 'christmas', 'black friday', 'referral', 'refer', 'rebook', 'win back', 'come back', '%'],
 }
