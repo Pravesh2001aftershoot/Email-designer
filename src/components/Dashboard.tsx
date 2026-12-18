@@ -5,7 +5,7 @@ import { rankTemplates } from '../email/intent'
 import { renderEmail } from '../email/render'
 import { blankTemplate, PURPOSES, templates } from '../email/templates'
 import type { EmailDoc, EmailTheme, Purpose, SavedTemplate, Template } from '../email/types'
-import { sendSignInLink } from '../hooks/auth'
+import { MIN_PASSWORD, sendPasswordReset, setNewPassword, signIn, signUp } from '../hooks/auth'
 import { supabase } from '../lib/supabase'
 import type { UiThemePref } from '../hooks/store'
 import { BrandFields, StyleFields } from './BrandStyleFields'
@@ -36,6 +36,8 @@ export function Dashboard({
   draftsLoading,
   saved,
   user,
+  recovering,
+  onRecovered,
   onSignOut,
   onOpenTemplate,
   onOpenSaved,
@@ -52,6 +54,9 @@ export function Dashboard({
   draftsLoading: boolean
   saved: SavedTemplate[]
   user: User | null
+  /** Arrived from a password-reset link: ask for a new password. */
+  recovering: boolean
+  onRecovered: () => void
   onSignOut: () => Promise<void>
   onOpenTemplate: (t: Template, opts: { theme: EmailTheme; showLogo: boolean }) => void
   onOpenSaved: (t: SavedTemplate) => void
@@ -320,6 +325,7 @@ export function Dashboard({
       <footer className="dash__foot">Light & dark · PNG, PDF & HTML export · Email-client-safe HTML</footer>
 
       <AccountDialog open={accountOpen} onClose={() => setAccountOpen(false)} user={user} onSignOut={onSignOut} />
+      <NewPasswordDialog open={recovering && !!user} onDone={onRecovered} />
 
       <Dialog
         open={kitOpen}
@@ -356,30 +362,68 @@ export function Dashboard({
   )
 }
 
-/** Sign in with a one-time email link, or see who is signed in and sign out. */
-function AccountDialog({ open, onClose, user, onSignOut }: { open: boolean; onClose: () => void; user: User | null; onSignOut: () => Promise<void> }) {
-  const [email, setEmail] = useState('')
-  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'signing-out'>('idle')
-  const [error, setError] = useState<string | null>(null)
+const isEmail = (v: string) => /^\S+@\S+\.\S+$/.test(v.trim())
 
-  const close = () => {
-    setState('idle')
+type AuthMode = 'signin' | 'signup' | 'forgot'
+
+/**
+ * Sign in or create an account with email and password, or ask for a
+ * password-reset email. Signed in, shows the account and a sign-out button.
+ */
+function AccountDialog({ open, onClose, user, onSignOut }: { open: boolean; onClose: () => void; user: User | null; onSignOut: () => Promise<void> }) {
+  const [mode, setMode] = useState<AuthMode>('signin')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  /** Set once an email has gone out (confirmation or reset): shown instead of the form. */
+  const [sent, setSent] = useState<string | null>(null)
+
+  const switchTo = (m: AuthMode) => {
+    setMode(m)
     setError(null)
+    setSent(null)
+  }
+  const close = () => {
+    switchTo('signin')
+    setPassword('')
+    setBusy(false)
     onClose()
   }
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault()
-    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setError('Enter a valid email address.')
-    setState('sending')
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true)
     setError(null)
     try {
-      await sendSignInLink(email.trim())
-      setState('sent')
+      await fn()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not send the link. Try again.')
-      setState('idle')
+      setError(err instanceof Error ? err.message : 'Something went wrong. Try again.')
+    } finally {
+      setBusy(false)
     }
+  }
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    const addr = email.trim()
+    if (!isEmail(addr)) return setError('Enter a valid email address.')
+    if (mode === 'forgot')
+      return run(async () => {
+        await sendPasswordReset(addr)
+        setSent(`We sent a link to ${addr}. Open it to choose a new password.`)
+      })
+    if (mode === 'signup' && password.length < MIN_PASSWORD) return setError(`Use at least ${MIN_PASSWORD} characters.`)
+    if (!password) return setError('Enter your password.')
+    return run(async () => {
+      if (mode === 'signin') {
+        await signIn(addr, password)
+        close()
+        return
+      }
+      const { confirm } = await signUp(addr, password)
+      if (confirm) setSent(`We sent a confirmation link to ${addr}. Open it to finish creating your account, then sign in.`)
+      else close()
+    })
   }
 
   if (user) {
@@ -390,14 +434,15 @@ function AccountDialog({ open, onClose, user, onSignOut }: { open: boolean; onCl
         title="Account"
         footer={
           <Button
-            disabled={state === 'signing-out'}
-            onClick={async () => {
-              setState('signing-out')
-              await onSignOut()
-              close()
-            }}
+            disabled={busy}
+            onClick={() =>
+              run(async () => {
+                await onSignOut()
+                close()
+              })
+            }
           >
-            {state === 'signing-out' ? 'Saving and signing out…' : 'Sign out'}
+            {busy ? 'Saving and signing out…' : 'Sign out'}
           </Button>
         }
       >
@@ -409,31 +454,105 @@ function AccountDialog({ open, onClose, user, onSignOut }: { open: boolean; onCl
     )
   }
 
+  const title = mode === 'signup' ? 'Create account' : mode === 'forgot' ? 'Reset password' : 'Sign in'
   return (
-    <Dialog open={open} onClose={close} title="Sign in">
-      {state === 'sent' ? (
+    <Dialog open={open} onClose={close} title={title}>
+      {sent ? (
         <div className="stack-3">
           <p className="account__email">Check your email</p>
-          <p className="field__hint">
-            We sent a sign-in link to <strong>{email.trim()}</strong>. Open it on this device to sign in. You can close this window.
-          </p>
-          <Button size="sm" variant="tertiary" onClick={() => setState('idle')}>
-            Use a different email
+          <p className="field__hint">{sent}</p>
+          <Button size="sm" variant="tertiary" onClick={() => switchTo('signin')}>
+            Back to sign in
           </Button>
         </div>
       ) : (
-        <form className="stack-4" onSubmit={submit}>
-          <p className="field__hint">Save your drafts, templates and brand kit to an account and open them on any computer. No password: we email you a link.</p>
+        <form className="stack-4" onSubmit={submit} noValidate>
+          {mode !== 'forgot' && (
+            <Segmented<AuthMode>
+              label="Sign in or create an account"
+              stretch
+              size="sm"
+              value={mode}
+              onChange={switchTo}
+              options={[
+                { value: 'signin', label: 'Sign in' },
+                { value: 'signup', label: 'Create account' },
+              ]}
+            />
+          )}
+          <p className="field__hint">
+            {mode === 'forgot'
+              ? 'Enter the email you signed up with and we’ll send a link to choose a new password.'
+              : 'Keep your drafts, templates and brand kit in an account and open them on any computer.'}
+          </p>
           <Field label="Email">
-            <TextInput type="email" value={email} onChange={setEmail} placeholder="you@studio.com" aria-label="Email" />
+            <TextInput type="email" value={email} onChange={setEmail} placeholder="you@studio.com" autoComplete="email" />
           </Field>
-          {error && <p className="field__hint field__hint--error">{error}</p>}
-          <Button type="submit" variant="primary" disabled={state === 'sending'}>
-            {state === 'sending' ? 'Sending…' : 'Email me a sign-in link'}
+          {mode !== 'forgot' && (
+            <Field label="Password" hint={mode === 'signup' ? `At least ${MIN_PASSWORD} characters.` : undefined}>
+              <TextInput type="password" value={password} onChange={setPassword} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} />
+            </Field>
+          )}
+          {error && (
+            <p className="field__hint field__hint--error" role="alert">
+              {error}
+            </p>
+          )}
+          <Button type="submit" variant="primary" disabled={busy}>
+            {busy ? 'One moment…' : mode === 'signup' ? 'Create account' : mode === 'forgot' ? 'Send reset link' : 'Sign in'}
           </Button>
-          <p className="field__hint">The first time you sign in, emails saved in this browser are copied to your account.</p>
+          {mode === 'signin' && (
+            <button type="button" className="text-link" onClick={() => switchTo('forgot')}>
+              Forgot password?
+            </button>
+          )}
+          {mode === 'signup' && <p className="field__hint">Emails already saved in this browser are copied to your new account.</p>}
+          {mode === 'forgot' && (
+            <button type="button" className="text-link" onClick={() => switchTo('signin')}>
+              Back to sign in
+            </button>
+          )}
         </form>
       )}
+    </Dialog>
+  )
+}
+
+/** After a password-reset link: the person is signed in and picks a new password. */
+function NewPasswordDialog({ open, onDone }: { open: boolean; onDone: () => void }) {
+  const [password, setPassword] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    if (password.length < MIN_PASSWORD) return setError(`Use at least ${MIN_PASSWORD} characters.`)
+    setBusy(true)
+    setError(null)
+    try {
+      await setNewPassword(password)
+      setPassword('')
+      onDone()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save the password. Try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Dialog open={open} onClose={onDone} title="Choose a new password">
+      <form className="stack-4" onSubmit={submit} noValidate>
+        <Field label="New password" hint={`At least ${MIN_PASSWORD} characters.`}>
+          <TextInput type="password" value={password} onChange={setPassword} autoComplete="new-password" />
+        </Field>
+        {error && (
+          <p className="field__hint field__hint--error" role="alert">
+            {error}
+          </p>
+        )}
+        <Button type="submit" variant="primary" disabled={busy}>
+          {busy ? 'Saving…' : 'Save password'}
+        </Button>
+      </form>
     </Dialog>
   )
 }

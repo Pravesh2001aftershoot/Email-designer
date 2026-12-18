@@ -8,7 +8,7 @@ import { useBrandKit, useDrafts, useSavedTemplates, useUiTheme } from './hooks/s
 
 export default function App() {
   const [uiTheme, setUiTheme] = useUiTheme()
-  const { user, ready } = useAuth()
+  const { user, ready, recovering, doneRecovering } = useAuth()
   const { kit, setKit, flush: flushKit, error: kitError } = useBrandKit(user)
   const { drafts, upsert, remove, flush: flushDrafts, loading: draftsLoading, error: draftsError } = useDrafts(user)
   const { saved, save: saveTemplate, remove: removeTemplate, flush: flushSaved, error: savedError } = useSavedTemplates(user)
@@ -60,6 +60,8 @@ export default function App() {
       draftsLoading={draftsLoading}
       saved={saved}
       user={user}
+      recovering={recovering}
+      onRecovered={doneRecovering}
       onSignOut={handleSignOut}
       onOpenTemplate={(t, { theme, showLogo }) => setOpen(createDoc(t, { ...kit, brand: { ...kit.brand, showLogo } }, { theme }))}
       onOpenSaved={(t) => setOpen(docFromSaved(t))}

@@ -965,3 +965,14 @@ code {
   font-weight: 600;
 }
 .account__email { margin: 0; font-size: var(--text-14); font-weight: 600; color: var(--type-0); overflow-wrap: anywhere; }
+.text-link {
+  justify-self: center;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  font-size: var(--text-13);
+  color: var(--type-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.text-link:hover { color: var(--type-0); }

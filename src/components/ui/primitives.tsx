@@ -105,7 +105,7 @@ export function Field({ label, hint, children, inline }: { label?: ReactNode; hi
   )
 }
 
-export function TextInput({ value, onChange, placeholder, multiline, rows = 3, ...rest }: { value: string; onChange: (v: string) => void; placeholder?: string; multiline?: boolean; rows?: number; 'aria-label'?: string; type?: string }) {
+export function TextInput({ value, onChange, placeholder, multiline, rows = 3, ...rest }: { value: string; onChange: (v: string) => void; placeholder?: string; multiline?: boolean; rows?: number; 'aria-label'?: string; type?: string; autoComplete?: string }) {
   if (multiline)
     return <textarea className="input input--area" value={value} rows={rows} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} {...rest} />
   return <input className="input" value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} {...rest} />
@@ -193,9 +193,14 @@ export function Eyebrow({ children }: { children: ReactNode }) {
 /** Centred dialog on desktop, bottom sheet on small screens (one component, CSS decides). */
 export function Dialog({ open, onClose, title, children, footer, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
+  // Callers often pass a new onClose each render. Reading it from a ref keeps
+  // the effect below tied to opening and closing only, so re-renders don't
+  // pull focus out of the field being typed in.
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
   useEffect(() => {
     if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCloseRef.current()
     window.addEventListener('keydown', onKey)
     const prev = document.activeElement as HTMLElement | null
     ref.current?.focus()
@@ -203,7 +208,7 @@ export function Dialog({ open, onClose, title, children, footer, wide }: { open:
       window.removeEventListener('keydown', onKey)
       prev?.focus?.()
     }
-  }, [open, onClose])
+  }, [open])
   if (!open) return null
   return (
     <div className="dialog-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>

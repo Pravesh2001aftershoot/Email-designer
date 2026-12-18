@@ -49,18 +49,19 @@ Node 18 or newer is required. Without a Supabase project everything stays in you
 
 Signing in is optional. Signed out, the app works as before and saves to the browser. Signed in, drafts, **My templates**, the brand kit and uploaded images are saved to the person's account and follow them to any computer. The first time someone signs in on a browser, what that browser had saved is copied to their account.
 
-Sign-in is by emailed link (no passwords). Any email address can sign in; a new one gets an account on first use.
+People create an account with an email and password (**Sign in → Create account**) and sign in with the same. **Forgot password?** emails a link to choose a new one.
 
 **Set up a project once:**
 
 1. Create a project at [supabase.com](https://supabase.com).
 2. In **SQL Editor**, run [supabase/migrations/20261216000000_accounts.sql](supabase/migrations/20261216000000_accounts.sql). It creates the `emails`, `saved_templates` and `brand_kits` tables with row level security (each user sees only their own rows) and a public `email-images` storage bucket where each user can only add files to their own folder.
-3. In **Authentication → URL Configuration**, set the Site URL to where the app runs and add it under Redirect URLs (for local work: `http://localhost:5173`). Sign-in links send people back there.
-4. Copy `.env.example` to `.env.local` and fill in the project URL and anon (publishable) key from **Project Settings → API**. Restart `npm run dev`.
+3. In **Authentication → URL Configuration**, set the Site URL to where the app runs and add it under Redirect URLs with `/**` on the end (for local work: `http://localhost:5173/**`). Confirmation and password-reset links send people back there.
+4. In **Authentication → Sign In / Providers → Email**, choose whether new accounts must confirm their email. Off: sign-up is instant and needs no email at all. On: people must open a confirmation link before their first sign-in, which proves they own the address.
+5. Copy `.env.example` to `.env.local` and fill in the project URL and anon (publishable) key from **Project Settings → API**. Restart `npm run dev`.
 
 The anon key is safe to ship in the browser; row level security is what keeps data private. Never put the `service_role` key in this app.
 
-Supabase's built-in email sender is rate-limited and meant for testing. Before real users sign in, add your own SMTP server under **Authentication → Emails**.
+Supabase's built-in email sender only delivers to members of your Supabase organisation, a few emails an hour. It is enough for password resets within the team. For confirmation emails, or resets for anyone else, add your own SMTP server under **Authentication → Emails**.
 
 **Templates:** in the editor, **Save as template** stores the current email (blocks, style, brand, subject) under **My templates** on the dashboard. Saving again updates it, or choose **Save as new**. Opening one starts a new email as a copy, so the template itself never changes.
 
