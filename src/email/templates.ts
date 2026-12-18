@@ -17,6 +17,7 @@ import type { Purpose, Template } from './types'
 
 const service = () => footer({ note: STUDIO.serviceNote, unsubscribe: false })
 const marketing = () => footer({ note: STUDIO.marketingNote, unsubscribe: true })
+const migration = () => footer({ note: 'You are receiving this email because you asked us to move your galleries to our platform.', unsubscribe: false })
 
 export const templates: Template[] = [
   /* ───────────── Transactional: galleries, orders, bookings ───────────── */
@@ -914,6 +915,167 @@ export const templates: Template[] = [
       marketing(),
     ],
   },
+  /* ───────────── Gallery migration: moving a photographer's galleries in ───────────── */
+  {
+    id: 'migration-request-received',
+    name: 'Migration request received',
+    purpose: 'migration',
+    trigger: 'When a migration request is received',
+    description: 'We have the request to move galleries from the previous platform.',
+    tags: ['migration', 'migrate', 'request', 'received', 'move galleries', 'previous platform', 'old platform', 'import', 'switching', 'started'],
+    subject: 'We have your request to move your galleries',
+    preheader: 'We start within 2 working days. Your galleries stay live meanwhile.',
+    blocks: () => [
+      header(),
+      illustration('session-booked', { backdrop: 'panel' }),
+      text({
+        eyebrow: 'Gallery migration',
+        heading: 'We have your request\nto move your galleries',
+        body: 'Thank you for choosing us. We will start moving your galleries from your previous platform within 2 working days and email you when the move is under way.',
+        size: 'title',
+      }),
+      details([
+        { label: 'Moving from', value: 'Your previous platform' },
+        { label: 'Galleries', value: '48' },
+        { label: 'Photos', value: 'About 21,400' },
+        { label: 'Expected to finish', value: '9 January 2027' },
+      ]),
+      button({ label: 'View migration status' }),
+      text({
+        body: 'Your galleries stay live on your previous platform until the move is complete, so your clients will not notice a thing. Changed your mind? [Cancel the migration](https://example.com) or reply to this email.',
+        size: 'small',
+      }),
+      migration(),
+    ],
+  },
+  {
+    id: 'migration-in-progress',
+    name: 'Migration in progress',
+    purpose: 'migration',
+    trigger: 'When the migration starts, then weekly until it finishes',
+    description: 'Progress update: how many galleries and photos have moved.',
+    tags: ['migration', 'in progress', 'progress', 'under way', 'update', 'moving', 'status', 'transfer'],
+    subject: 'Your galleries are on their way',
+    preheader: '18 of 48 galleries moved so far.',
+    blocks: () => [
+      header(),
+      illustration('download-ready', { backdrop: 'panel' }),
+      text({
+        eyebrow: 'Migration under way',
+        heading: 'Your galleries are\non their way',
+        body: 'We have started moving your galleries, with their photos, folders and client favourites. Here is where things stand.',
+        size: 'title',
+      }),
+      details([
+        { label: 'Galleries moved', value: '18 of 48' },
+        { label: 'Photos moved', value: '8,120 of 21,400' },
+        { label: 'Expected to finish', value: '9 January 2027' },
+      ]),
+      button({ label: 'View progress' }),
+      text({
+        body: 'Please do not delete anything on your previous platform until we confirm the move is complete.',
+        size: 'small',
+      }),
+      migration(),
+    ],
+  },
+  {
+    id: 'migration-paused',
+    name: 'Migration paused',
+    purpose: 'migration',
+    trigger: 'When the migration is stuck and needs the photographer',
+    description: 'Stuck on something: says why, and what we need to carry on.',
+    tags: ['migration', 'stuck', 'paused', 'blocked', 'on hold', 'issue', 'problem', 'action needed', 'reason', 'delay', 'delayed'],
+    subject: 'Action needed: your gallery migration is paused',
+    preheader: 'We need one thing from you to keep going.',
+    blocks: () => [
+      header(),
+      illustration('private-gallery-access'),
+      text({
+        eyebrow: 'Action needed',
+        heading: 'Your migration is paused',
+        body: 'We have moved 18 of your 48 galleries, but we cannot go further until the issue below is sorted out.',
+        size: 'title',
+      }),
+      details(
+        [
+          { label: 'Reason', value: 'We can no longer sign in to your previous platform. The access you shared may have expired.' },
+          { label: 'What we need', value: 'A new access link, or a reset password for the login you gave us.' },
+          { label: 'Paused since', value: '18 December 2026' },
+        ],
+        'Why it stopped',
+      ),
+      button({ label: 'Fix it now', secondaryLabel: 'Reply to us', secondaryUrl: 'mailto:hello@example.com' }),
+      text({
+        body: 'Nothing has been lost. The galleries we have already moved are safe, and we will pick up where we left off as soon as we hear from you.',
+        size: 'small',
+      }),
+      migration(),
+    ],
+  },
+  {
+    id: 'migration-cancelled',
+    name: 'Migration cancelled',
+    purpose: 'migration',
+    trigger: 'When a cancel request is received',
+    description: 'Confirms the cancel request and that the move has stopped.',
+    tags: ['migration', 'cancel', 'cancelled', 'canceled', 'cancellation', 'stop', 'stopped', 'cancel request'],
+    subject: 'Your gallery migration has been cancelled',
+    preheader: 'We have stopped moving your galleries.',
+    blocks: () => [
+      header(),
+      illustration('welcome-client'),
+      text({
+        eyebrow: 'Migration cancelled',
+        heading: 'We have stopped\nmoving your galleries',
+        body: 'We received your request to cancel and have stopped the migration. No more galleries will be moved.',
+        size: 'title',
+      }),
+      details([
+        { label: 'Cancelled on', value: '18 December 2026' },
+        { label: 'Already moved', value: '18 of 48 galleries' },
+        { label: 'Those galleries', value: 'Stay in your account. Keep them or delete them; it is up to you.' },
+      ]),
+      button({ label: 'Review moved galleries', variant: 'outline', secondaryLabel: 'Restart migration', secondaryUrl: 'https://example.com' }),
+      text({
+        body: 'Nothing on your previous platform was changed. Did not ask to cancel? Reply to this email straight away.',
+        size: 'small',
+      }),
+      migration(),
+    ],
+  },
+  {
+    id: 'migration-complete',
+    name: 'Migration complete',
+    purpose: 'migration',
+    trigger: 'When the last gallery has moved',
+    description: 'Every gallery has moved, with next steps for the photographer.',
+    tags: ['migration', 'complete', 'completed', 'done', 'finished', 'moved', 'all galleries', 'success'],
+    subject: 'All your galleries have moved',
+    preheader: '48 galleries and 21,400 photos, ready in your account.',
+    blocks: () => [
+      header(),
+      illustration('gallery-delivered', { backdrop: 'panel', size: 'lg' }),
+      text({
+        eyebrow: 'Migration complete',
+        heading: 'All your galleries\nhave moved',
+        body: 'Every gallery from your previous platform is now in your account, with its photos, folders and client favourites. Take a look and let us know if anything seems off.',
+        size: 'title',
+      }),
+      details([
+        { label: 'Galleries', value: '48 of 48' },
+        { label: 'Photos', value: '21,400' },
+        { label: 'Completed', value: '9 January 2027' },
+      ]),
+      button({ label: 'Go to your galleries', secondaryLabel: 'Report a problem', secondaryUrl: 'mailto:hello@example.com' }),
+      text({
+        body: 'Before you close your old account, open a few galleries to check them, and update any gallery links you have shared with clients.',
+        size: 'small',
+      }),
+      migration(),
+    ],
+  },
+
 ]
 
 export const PURPOSES: { id: Purpose; label: string; hint: string; phrase: string }[] = [
@@ -922,6 +1084,7 @@ export const PURPOSES: { id: Purpose; label: string; hint: string; phrase: strin
   { id: 'communication', label: 'Communication', hint: 'Welcome, reminders, reviews, news', phrase: 'a communication email' },
   { id: 'promotional', label: 'Promotional', hint: 'Mini sessions, print sales, gift cards', phrase: 'a promotional email' },
   { id: 'campaign', label: 'Campaigns', hint: "Black Friday, Mother's Day and other seasonal sales", phrase: 'a seasonal campaign' },
+  { id: 'migration', label: 'Gallery migration', hint: 'Moving galleries from a previous platform: received, in progress, paused, cancelled, complete', phrase: 'a gallery migration update' },
 ]
 
 export const templateById = (id: string) => templates.find((t) => t.id === id)

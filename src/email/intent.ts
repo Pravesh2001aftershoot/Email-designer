@@ -9,11 +9,12 @@ import type { Purpose, Template } from './types'
 
 /**
  * Key order breaks ties: the first purpose with the top score wins, so the
- * narrower categories (automation, campaign) sit before the broad ones they
+ * narrower categories (migration, automation, campaign) sit before the broad ones they
  * overlap with ("gallery expires" is an automation, not a delivery;
  * "Black Friday sale" is a campaign, not a generic promotion).
  */
 const PURPOSE_WORDS: Record<Purpose, string[]> = {
+  migration: ['migration', 'migrate', 'migrating', 'migrated', 'move galleries', 'moving galleries', 'move my galleries', 'previous platform', 'old platform', 'import', 'importing', 'switching platform', 'switch platform'],
   automation: ['automation', 'automated', 'automatic', 'trigger', 'expiring', 'expire', 'expires', 'expiry', 'archive', 'closes', 'last day', 'gallery live', 'is live', 'goes live', 'published', 'early bird', 'early', 'sale is live', 'sale starts', 'sale ends', 'ends soon', 'ending', 'last chance', 'cart', 'abandoned', 'left in'],
   transactional: ['gallery', 'delivered', 'delivery', 'ready', 'download', 'password', 'private', 'pin', 'access', 'proofing', 'favourites', 'favorites', 'selections', 'order', 'purchase', 'purchased', 'digital', 'invoice', 'payment', 'balance', 'retainer', 'receipt', 'booking', 'booked', 'confirm', 'confirmation', 'contract'],
   communication: ['welcome', 'reminder', 'prepare', 'what to wear', 'sneak peek', 'preview', 'first look', 'review', 'testimonial', 'feedback', 'thank', 'thanks', 'anniversary', 'news', 'announcement', 'newsletter', 'update', 'dates', 'availability'],

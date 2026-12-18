@@ -18,7 +18,7 @@ type Panel = 'content' | 'brand' | 'style'
 /** Emails that may or may not carry a discount get a Discount section in the Content tab. */
 const OFFER_PURPOSES: Purpose[] = ['automation', 'campaign', 'promotional']
 /** Emails sent on a trigger or a schedule get a "Sends when" note. */
-const TRIGGER_PURPOSES: Purpose[] = ['automation', 'campaign']
+const TRIGGER_PURPOSES: Purpose[] = ['automation', 'campaign', 'migration']
 
 /** Undo/redo over the whole doc. Rapid edits (typing) coalesce into one step. */
 function useHistory(initial: EmailDoc) {
@@ -224,7 +224,13 @@ export function Editor({
                   <TextInput
                     value={doc.trigger ?? ''}
                     onChange={(trigger) => update({ trigger })}
-                    placeholder={doc.purpose === 'campaign' ? 'e.g. Friday 27 November, 8:00 am' : 'e.g. 3 days before the gallery expires'}
+                    placeholder={
+                      doc.purpose === 'campaign'
+                        ? 'e.g. Friday 27 November, 8:00 am'
+                        : doc.purpose === 'migration'
+                          ? 'e.g. When the migration is paused'
+                          : 'e.g. 3 days before the gallery expires'
+                    }
                   />
                 </Field>
               )}

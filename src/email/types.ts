@@ -7,7 +7,7 @@
  * this one structure by `renderEmail()` so they can never drift apart.
  */
 
-export type Purpose = 'transactional' | 'automation' | 'communication' | 'promotional' | 'campaign'
+export type Purpose = 'transactional' | 'automation' | 'communication' | 'promotional' | 'campaign' | 'migration'
 export type EmailTheme = 'light' | 'dark'
 export type Align = 'left' | 'center'
 
