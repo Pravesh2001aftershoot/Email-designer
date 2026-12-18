@@ -8,7 +8,9 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
  * The anon / publishable key is meant to be public; row level security
  * (supabase/migrations) is what keeps each user's data private.
  */
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
+const rawUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim()
+// Only the project's address: a URL copied with a path such as /rest/v1/ breaks sign-in.
+const url = rawUrl ? new URL(rawUrl).origin : undefined
 const key = (import.meta.env.VITE_SUPABASE_ANON_KEY ?? import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY) as string | undefined
 
 export const supabase: SupabaseClient | null = url && key ? createClient(url, key) : null
