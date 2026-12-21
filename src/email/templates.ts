@@ -1,5 +1,5 @@
 import { STUDIO } from './brand.config'
-import { button, code, details, divider, footer, header, illustration, offer, order, quote, text } from './blocks'
+import { button, code, details, divider, footer, header, illustration, offer, order, quote, text, tracking } from './blocks'
 import type { Purpose, Template } from './types'
 
 /**
@@ -46,6 +46,7 @@ export const templates: Template[] = [
       ]),
       code({ style: 'otp', label: 'Download PIN', code: '4826', note: 'You need this PIN to download. Please keep it private.' }),
       text({ body: 'Tip: tap the heart on your favourites. It helps when we design your album together.', size: 'small' }),
+      tracking({ hidden: true }),
       service(),
     ],
   },
@@ -72,6 +73,7 @@ export const templates: Template[] = [
         body: 'Please do not forward this email: anyone with the link and password can see your photos. [Lost your password?](https://example.com)',
         size: 'small',
       }),
+      tracking({ hidden: true }),
       service(),
     ],
   },
@@ -98,6 +100,7 @@ export const templates: Template[] = [
       ]),
       button({ label: 'Download all photos', secondaryLabel: 'Favourites only', secondaryUrl: 'https://example.com' }),
       text({ body: 'Downloading on a phone? Connect to Wi-Fi first. Large galleries can take a while.', size: 'small' }),
+      tracking({ hidden: true }),
       service(),
     ],
   },
@@ -123,6 +126,7 @@ export const templates: Template[] = [
         { label: 'Album spreads', value: '30' },
       ]),
       button({ label: 'Review your selections', variant: 'outline' }),
+      tracking({ hidden: true }),
       service(),
     ],
   },
@@ -171,6 +175,7 @@ export const templates: Template[] = [
         { label: 'Shipping to', value: 'Maya Chen\n48 Alder Street\nPortland, OR 97205' },
       ]),
       button({ label: 'View your order', variant: 'outline' }),
+      tracking({ hidden: true }),
       service(),
     ],
   },
@@ -227,6 +232,7 @@ export const templates: Template[] = [
         body: 'The album and prints from your package are made to order and ship separately. We will email tracking details when they leave. If a download stops partway through, open the link again to restart it.',
         size: 'small',
       }),
+      tracking({ hidden: true }),
       service(),
     ],
   },
@@ -267,6 +273,7 @@ export const templates: Template[] = [
       }),
       button({ label: 'Pay invoice', align: 'left', secondaryLabel: 'Download PDF', secondaryUrl: 'https://example.com' }),
       text({ body: 'Questions about this invoice? Just reply to this email.', align: 'left', size: 'small' }),
+      tracking({ hidden: true }),
       service(),
     ],
   },
@@ -290,6 +297,7 @@ export const templates: Template[] = [
         { label: 'Retainer', value: 'Paid · $150' },
       ]),
       button({ label: 'Add to calendar', secondaryLabel: 'Reschedule', secondaryUrl: 'https://example.com' }),
+      tracking({ hidden: true }),
       service(),
     ],
   },

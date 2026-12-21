@@ -15,6 +15,7 @@ import type {
   OfferBlock,
   OrderBlock,
   QuoteBlock,
+  TrackingBlock,
   SpacerBlock,
   SplitBlock,
   TextBlock,
@@ -176,6 +177,18 @@ export const offer = (p: Partial<OfferBlock> = {}): OfferBlock => ({
   ...p,
 })
 
+export const tracking = (p: Partial<TrackingBlock> = {}): TrackingBlock => ({
+  id: uid(),
+  kind: 'tracking',
+  label: 'Shipment',
+  carrier: '',
+  number: '',
+  estimate: '',
+  buttonLabel: 'Track your package',
+  url: '{{tracking_url}}',
+  ...p,
+})
+
 export const quote = (textValue: string, cite = ''): QuoteBlock => ({ id: uid(), kind: 'quote', text: textValue, cite })
 
 export const footer = (p: Partial<FooterBlock> = {}): FooterBlock => ({
@@ -220,6 +233,8 @@ export function createBlock(kind: BlockKind): Block {
       return code({ label: 'Your code', code: '482 913' })
     case 'offer':
       return offer({ appliesTo: 'Prints, albums and wall art', validity: 'duration' })
+    case 'tracking':
+      return tracking({ carrier: 'Carrier name', number: '1Z 999 AA1 0123 456 784' })
     case 'quote':
       return quote('A line worth repeating.', 'Name')
     case 'footer':
@@ -241,6 +256,7 @@ export const BLOCK_LABELS: Record<BlockKind, string> = {
   order: 'Order summary',
   code: 'Code / passcode',
   offer: 'Discount offer',
+  tracking: 'Tracking link',
   quote: 'Quote',
   footer: 'Footer',
 }

@@ -244,6 +244,24 @@ export interface OfferBlock extends BlockBase {
   terms: string
 }
 
+/**
+ * A shipment or delivery tracking panel: carrier, tracking number and a
+ * button to the carrier's tracking page. Transactional templates include one
+ * hidden, so turning it on is one click.
+ */
+export interface TrackingBlock extends BlockBase {
+  kind: 'tracking'
+  /** Small label above the panel, e.g. "Shipment". */
+  label: string
+  carrier: string
+  number: string
+  /** Optional line such as "Estimated delivery: 12 December". */
+  estimate: string
+  buttonLabel: string
+  /** Tracking page. Merge tags like {{tracking_url}} pass through. */
+  url: string
+}
+
 export interface QuoteBlock extends BlockBase {
   kind: 'quote'
   text: string
@@ -272,6 +290,7 @@ export type Block =
   | OrderBlock
   | CodeBlock
   | OfferBlock
+  | TrackingBlock
   | QuoteBlock
   | FooterBlock
 

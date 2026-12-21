@@ -85,6 +85,8 @@ function summary(b: Block): string {
       return b.code
     case 'offer':
       return [b.value, b.redeem === 'code' ? b.code : 'No code', validityText(b)].filter(Boolean).join(' · ')
+    case 'tracking':
+      return [b.carrier, b.number].filter(Boolean).join(' · ') || 'Tracking link'
     case 'quote':
       return b.text
     case 'footer':

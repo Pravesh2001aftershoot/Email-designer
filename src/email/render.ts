@@ -23,6 +23,7 @@ import type {
   SpacerBlock,
   SplitBlock,
   TextBlock,
+  TrackingBlock,
 } from './types'
 
 /**
@@ -460,6 +461,24 @@ function code(ctx: Ctx, b: CodeBlock) {
   return row(ctx, b, inner, [0, 36])
 }
 
+/** Shipment panel: carrier and number, an optional estimate, then the tracking button. */
+function tracking(ctx: Ctx, b: TrackingBlock) {
+  const body = `font-family:${ctx.font.body}`
+  const parts: string[] = []
+  if (b.label)
+    parts.push(`<div style="${body};font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:${ctx.pal.subtle};padding-bottom:10px">${inline(b.label, ctx)}</div>`)
+  if (b.carrier)
+    parts.push(`<div style="${body};font-size:14px;line-height:20px;font-weight:500;color:${ctx.pal.text}">${inline(b.carrier, ctx)}</div>`)
+  if (b.number)
+    parts.push(`<div style="font-family:${MONO};font-size:15px;line-height:22px;letter-spacing:0.06em;color:${ctx.pal.text};padding-top:2px">${esc(b.number)}</div>`)
+  if (b.estimate)
+    parts.push(`<div style="${body};font-size:13px;line-height:20px;color:${ctx.pal.muted};padding-top:6px">${inline(b.estimate, ctx)}</div>`)
+  if (b.buttonLabel && b.url.trim())
+    parts.push(`<div style="padding-top:20px;font-size:0">${buttonHtml(ctx, b.buttonLabel, b.url, 'solid')}</div>`)
+  const inner = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="${ctx.pal.surfaceAlt}" style="padding:28px 28px;text-align:center;border-radius:${Math.min(ctx.radius, 12)}px;background:${ctx.pal.surfaceAlt}">${parts.join('')}</td></tr></table>`
+  return row(ctx, b, inner, [0, 36])
+}
+
 /**
  * A discount card: value, what it applies to, then either a code to copy or
  * a line saying none is needed, then validity and fine print.
@@ -552,6 +571,8 @@ function renderBlock(ctx: Ctx, b: Block): string {
       return code(ctx, b)
     case 'offer':
       return offer(ctx, b)
+    case 'tracking':
+      return tracking(ctx, b)
     case 'quote':
       return quote(ctx, b)
     case 'footer':

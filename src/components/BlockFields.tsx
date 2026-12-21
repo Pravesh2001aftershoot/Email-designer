@@ -235,6 +235,26 @@ export function BlockFields({ block, onChange, style }: { block: Block; onChange
     case 'offer':
       return <OfferFields block={block} onChange={onChange} />
 
+    case 'tracking':
+      return (
+        <div className="stack-4">
+          <div className="grid-2">
+            <LinkableText label="Label" value={block.label} onChange={(label) => set({ label })} placeholder="e.g. Shipment" />
+            <LinkableText label="Carrier" value={block.carrier} onChange={(carrier) => set({ carrier })} placeholder="e.g. UPS, DHL, Royal Mail" />
+          </div>
+          <Field label="Tracking number">
+            <TextInput value={block.number} onChange={(number) => set({ number })} placeholder="e.g. 1Z 999 AA1 0123 456 784" />
+          </Field>
+          <LinkableText label="Delivery estimate" value={block.estimate} onChange={(estimate) => set({ estimate })} placeholder="Optional, e.g. Estimated delivery: 12 December" />
+          <div className="grid-2">
+            <LinkableText label="Button label" value={block.buttonLabel} onChange={(buttonLabel) => set({ buttonLabel })} />
+            <Field label="Tracking link" hint={block.url.trim() ? 'Paste the carrier’s tracking page, or keep {{tracking_url}} to fill it when sending.' : 'Without a link the button is left out.'}>
+              <TextInput value={block.url} onChange={(url) => set({ url })} placeholder="https://" />
+            </Field>
+          </div>
+        </div>
+      )
+
     case 'quote':
       return (
         <div className="stack-4">
