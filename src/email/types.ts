@@ -81,6 +81,7 @@ export type IllustrationId =
   | 'rebook'
   | 'black-friday'
   | 'cart-reminder'
+  | 'gallery-migration'
 
 /**
  * What sits behind an illustration.

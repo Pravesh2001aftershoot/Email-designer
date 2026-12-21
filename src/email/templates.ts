@@ -927,7 +927,7 @@ export const templates: Template[] = [
     preheader: 'We start within 2 working days. Your galleries stay live meanwhile.',
     blocks: () => [
       header(),
-      illustration('session-booked', { backdrop: 'panel' }),
+      illustration('gallery-migration', { backdrop: 'panel', size: 'lg' }),
       text({
         eyebrow: 'Gallery migration',
         heading: 'We have your request\nto move your galleries',
@@ -959,7 +959,7 @@ export const templates: Template[] = [
     preheader: '18 of 48 galleries moved so far.',
     blocks: () => [
       header(),
-      illustration('download-ready', { backdrop: 'panel' }),
+      illustration('gallery-migration', { backdrop: 'panel' }),
       text({
         eyebrow: 'Migration under way',
         heading: 'Your galleries are\non their way',
