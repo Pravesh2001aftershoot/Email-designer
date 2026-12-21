@@ -121,7 +121,6 @@ export const templates: Template[] = [
       details([
         { label: 'Photos selected', value: '64 of 486' },
         { label: 'Album spreads', value: '30' },
-        { label: 'Ready by', value: '9 January 2027' },
       ]),
       button({ label: 'Review your selections', variant: 'outline' }),
       service(),
@@ -131,7 +130,7 @@ export const templates: Template[] = [
     id: 'print-order',
     name: 'Print order confirmed',
     purpose: 'transactional',
-    description: 'Prints, albums and wall art, with quantities and delivery.',
+    description: 'Prints, albums and wall art, with quantities and shipping address.',
     tags: ['print', 'prints', 'order', 'album', 'canvas', 'wall art', 'frame', 'store', 'purchase', 'confirmation'],
     subject: 'Your print order is confirmed',
     preheader: 'Order PR-2041: two prints, an album and a wall art package.',
@@ -156,7 +155,7 @@ export const templates: Template[] = [
             price: '$780.00',
             includes: [
               { title: 'Canvas, 16 × 24 in', qty: '1', note: 'In this shipment', delivered: true },
-              { title: 'Framed print, 11 × 14 in', qty: '2', note: 'Ships 12 January', delivered: false },
+              { title: 'Framed print, 11 × 14 in', qty: '2', note: 'Ships separately', delivered: false },
               { title: 'Digital files of all three', qty: '1', note: 'Sent by email', delivered: false },
             ],
           },
@@ -169,7 +168,6 @@ export const templates: Template[] = [
         ],
       }),
       details([
-        { label: 'Estimated delivery', value: '2 – 3 weeks' },
         { label: 'Shipping to', value: 'Maya Chen\n48 Alder Street\nPortland, OR 97205' },
       ]),
       button({ label: 'View your order', variant: 'outline' }),
@@ -254,12 +252,12 @@ export const templates: Template[] = [
             qty: '',
             price: '$1,000.00',
             includes: [
-              { title: 'Wedding day coverage, 8 hours', qty: '1', note: 'Completed', delivered: true },
+              { title: 'Wedding day coverage', qty: '1', note: 'Completed', delivered: true },
               { title: 'Online gallery, 486 photos', qty: '1', note: 'Delivered', delivered: true },
               { title: 'Layflat album, 10 × 10 in', qty: '1', note: 'In production', delivered: false },
             ],
           },
-          { image: null, title: 'Engagement session', meta: '60 minutes · 40 edited photos', qty: '', price: '$250.00' },
+          { image: null, title: 'Engagement session', meta: '40 edited photos', qty: '', price: '$250.00' },
         ],
         totals: [
           { label: 'Retainer paid', value: '−$500.00' },
@@ -285,7 +283,7 @@ export const templates: Template[] = [
       illustration('session-booked'),
       text({ eyebrow: 'Booking confirmed', heading: 'We cannot wait to\nphotograph your family', size: 'title' }),
       details([
-        { label: 'Session', value: 'Family · 60 minutes' },
+        { label: 'Session', value: 'Family' },
         { label: 'Date', value: 'Saturday, 18 October 2026' },
         { label: 'Time', value: '4:30 – 5:30 pm' },
         { label: 'Location', value: 'Laurelhurst Park, Portland' },
